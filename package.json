@@ -29,7 +29,8 @@
     "version": "node scripts/version-bump.ts && git add manifest.json versions.json",
     "docs:preview": "vitepress preview website",
     "docs:build": "vitepress build website",
-    "docs:dev": "vitepress dev website"
+    "docs:dev": "vitepress dev website",
+    "docs:capture": "node scripts/capture-media.mjs"
   },
   "license": "MPL-2.0",
   "type": "module",
