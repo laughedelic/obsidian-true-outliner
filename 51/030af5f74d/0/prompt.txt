@@ -1,0 +1,21 @@
+Triage every open issue in `laughedelic/obsidian-true-outliner` onto the label set introduced by PR #175. Run this only after #175 has merged and the Labels workflow has synced, so the `kind/*`, `area/*`, `needs/*` and `p0`-`p3` labels all exist. This works from a cloud session as well as a local one: labels, sub-issues and issue dependencies are all reachable over REST.
+
+Read `.github/labels.yml` first. It defines the four axes and what each value means, and it is the authority here, not this prompt.
+
+There are 22 open issues, numbered #115 through #172. Most carry only the old `bug` label, which the sync renames to `kind/bug`, so kind is mostly already right. What is missing is area, priority and blocking state.
+
+**For each open issue:**
+
+1. Read it, and read the code it names. Almost every one carries a mechanism and a file reference, because they were extracted from `docs/research/` with diagnoses attached.
+2. **Re-verify the claim against current `main` before labelling it.** The sweep recorded in `docs/research/follow-up-inventory.md` found three of fourteen extracted rows already fixed and one disproved by re-measurement, which is exactly what this step is for. An issue whose described mechanism no longer exists in the code gets a comment saying what changed and where, and is closed rather than relabelled. Do not close one on a guess: if the code moved but the defect plausibly survives, say so and leave it open with `needs/repro`.
+3. Add one `area/*` label per slice it touches, and more than one where that is true.
+4. Add one priority label, by consequence and not by surface:
+   - `p0` if content the user did not edit is rewritten or lost, or the pipeline is stopped. Issues #154, #155, #158 and #159 look like this class, and #120 may be. Check each against its actual behaviour rather than trusting this list.
+   - `p1` if a core gesture fails on ordinary documents, or a tooling defect costs rework on every change. #172 is a tooling one.
+   - `p2` for a specific document shape or occasional friction, `p3` for cosmetic or hard to reach.
+5. Add a `needs/*` label only where something genuinely blocks it. `needs/diagnosis` where a symptom is reproduced but no mechanism is named, which #143 is. `needs/decision` where the fix waits on a design choice, which #115, #120 and #146 are. No label means ready to pick up.
+6. Where an issue is plainly part of a larger one, make it a sub-issue rather than noting the relationship in prose. Sub-issues work on this repository over REST, despite what the GitHub docs say about them being organization-only; #156 is already a sub-issue of #157.
+
+Do not rewrite issue bodies, and do not file new issues. If re-verification turns up a defect nobody has filed, note it in your report and let the user decide.
+
+Report a table: issue number, the labels you set, and for anything you closed or left with `needs/repro`, one line on what the re-measurement found.
