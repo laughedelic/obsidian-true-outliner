@@ -1,0 +1,2 @@
+does it make sense to add those extra setup steps unconditionally or do something to only start pulling the tools when they are actually needed (if that's worth the added complexity)?
+also #123 has been merged, so we'll need a new PR
