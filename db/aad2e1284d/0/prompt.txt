@@ -1,0 +1,1 @@
+great idea about using a script for the layout. let's use `┆` with no extra space after it, with plain spaces in indentation (except when mixed/trailing), and add the script to the skill. update the skill and then #160 examples in the description
