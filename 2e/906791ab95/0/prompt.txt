@@ -1,0 +1,1 @@
+a little follow-up question: do we need any extra setup for running e2e tests in the cloud env?
