@@ -1,0 +1,3 @@
+good use of the collapsible section for reproduction copy-paste. does it render here, in the chat? or is there another way to show a collapsible section here?
+
+let's update the skill to mention this. I'll merge the PR myself
