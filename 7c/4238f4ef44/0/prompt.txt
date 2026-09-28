@@ -1,0 +1,7 @@
+ok. sounds good. npm version script shouldn't create a tag, this is handled in the CI release. fix that.
+
+I'm thinking of committing the `.agents` skills to track them in the repo and potentially allow Copilot remote agent to use them as well. `agent/` can be deleted. and maybe other claude/copilot/opencode skills should be removed to avoid confusion. I think all of them support `.agents` nowadays.
+
+regarding the PR stack convention: I'm actually using the new github stacked PRs feature. it sees when a PR targets a non-main branch and suggests stacking it on top of the other one. a stack can be then managed via UI to rebase all PRs, or to merge them all at once. check if we could use `gh` locally to use that feature directly (probably requires an extension) and let's add that to the instructions, so that agents are not surprised about this and know how to work with PR stacks.
+
+keep everything brief. don't repeat yourself and don't write any information that will get easily outdated. focus on durable instructions.
