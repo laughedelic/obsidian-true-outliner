@@ -1,0 +1,15 @@
+an aside note: something I noticed happening consistently and that I'd like to adjust. often times you write examples in this format: `- a / gap / - b / gap / - c`. See examples in #160.
+
+it is concise and convenient when you want to keep it inline in the text. but this format is quite hard for me to read. I need to parse it mentally, reconstruct the version with newlines in my mind and imagine the indentation, position of the cursor and the operations. while this format might me still useful and efficient for you (and you can keep using it in your notes/docs), when you present those examples to me for illustrative purpose, please, use a more "graphic" version:
+
+* code blocks for monospace 2D formatting
+* use some characters for important whitespace that wouldn't be visible otherwise: e.g. trailing spaces, tabs, newlines; not all, but when it's relevant
+   * suggest some options for the characters that I can review, e.g. ⇥ looks good at a first glance, but becomes hard to read in monospace `⇥`.
+* use `|` or some other similar character for the explicit caret position 
+* describe the sequence of keystrokes with the concise notation, e.g. ⌘A, ⇧⌥⏎ (no monospace because it reduces legibility), or detailed variants when appropriate `cmd-A`, `shift-alt-enter`)
+* show expected result with the new caret position.
+* when you provide a copy-pasteable example for my manual testing, don't add any of those illustrative characters, so that I can directly copy it into my editor. provide both versions when relevant.
+* what else? give me some ideas if I missed anything.
+
+
+once we discuss this and agree, let's save it as some form of a local instruction set.
