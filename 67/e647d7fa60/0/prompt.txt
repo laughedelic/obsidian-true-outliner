@@ -1,0 +1,1 @@
+this doesn't render here unfortunately. option B could work, but I think we need some way to indicate the left edge of the example, maybe with the `┆` or `┊` box-drawing characters. but I'm worried that this might misalign. and let's write out the keystrokes outside the codeblock/table.
