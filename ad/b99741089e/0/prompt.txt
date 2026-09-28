@@ -1,0 +1,1 @@
+CI on main failed after the merge. see if this is something we introduced here or a flake that needs to be investigated: https://github.com/laughedelic/obsidian-true-outliner/actions/runs/35473270115/job/105978065506
