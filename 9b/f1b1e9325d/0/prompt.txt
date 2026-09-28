@@ -1,0 +1,2 @@
+* selection: A looks good here. let's make it the default. C can be used when block-level selection is particularly relevant.
+* sounds good about the skill setup. and let's make a prominent addition to the AGENTS to make sure that skill triggers reliably. we might also want to add some instructions to nudge agents to explain things with such visual examples more often
