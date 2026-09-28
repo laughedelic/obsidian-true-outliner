@@ -1,0 +1,7 @@
+yes, go ahead. 
+
+* I'll move the git identity to the cloud env vars config, so you can remove that from the repo.
+* setup script should be idempotent and skip the tool installation if it's already available, so that I can keep the UI script and the repo-level one won't redo stuff. 
+
+
+give me the steps for the UI-level setup as well. go ahead and open a PR with the changes.
