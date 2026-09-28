@@ -1,0 +1,1 @@
+I don't think BRAT setup should be in AGENTS.md. that could be in DEVELOPMENT.md, for humans, but not useful for every agent session. wdyt?
