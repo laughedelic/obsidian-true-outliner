@@ -1,0 +1,34 @@
+<task-notification>
+<task-id>af4f0810d657334d1</task-id>
+<tool-use-id>REDACTED</tool-use-id>
+<output-file>/private/tmp/claude-502/-Users-laughedelic-Code-obsidian-true-outliner/9843d887-c146-4c39-9364-704b1525b520/tasks/af4f0810d657334d1.output</output-file>
+<status>completed</status>
+<summary>Agent "Assess #115, #146, #120 for drawings" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>I added drawn examples to all three issues; none was skipped. Nothing on GitHub was touched and nothing was committed. All blocks came from `layout.mjs`. The drafts are in `/private/tmp/claude-502/-Users-laughedelic-Code-obsidian-true-outliner/9843d887-c146-4c39-9364-704b1525b520/scratchpad/issues/`: `115.new.md`, `146.new.md` and `120.new.md`.
+
+Each insertion goes at the end of the symptom description and nothing else in the bodies changed. Each has a one-line legend, numbered cases and a `&lt;details&gt;&lt;summary&gt;To reproduce&lt;/summary&gt;` section.
+
+**#115 (drawn).** For each case I ran the key's range through `classify` and then `computeVerdict` with a small script (`scratchpad/probe115.ts`).
+- **Case 1 (before / actual / expected):** `# Title`, blank line, `Some text.┃` with `# Next` directly below. ⌘⌫ removes the paragraph's line, and the caret lands at `# Title┃`, which is the end of the node before it. Expected is the line emptied with the caret on it, as the issue states.
+- **Case 2 (before / after):** the same note with a blank line after the paragraph. It passes through untouched: the line is emptied and the caret sits at column 0. The bug depends on the paragraph having no blank line after it, and this pair shows that.
+- **Headings instead of a list:** I used a heading as the next node because a list right after a paragraph parses as that paragraph's child. The paragraph is then no longer childless and the key passes through.
+- **Inferred:**
+  - The key is only bound on macOS and deletes to the start of the visual row, so the legend says "macOS" and "fits on one row" (`docs/research/delete-to-content-start.md`).
+  - The key is stock on paragraphs (`planDeleteToContentStart` returns `null`, `src/caret-policy.ts`).
+- **Mismatch left in the prose:** the issue says the paragraph goes "along with its line and its gap". In case 1 the blank line that stays is the one belonging to `# Title`, so no gap is removed there.
+
+**#146 (drawn).**
+- **Case 1 (before / actual ↑ / actual ↑ ↑ / expected ↑):** this moves up out of the table. I built the note to match the trace under Mechanism: content on line 0, the gap on line 1, the table's top row on line 2 with a cell caret at column 2, a delimiter row, and a row at line 5 where the trace starts. The note's text is my own; the line and column positions come from the trace.
+- **Expected in case 1:** the expected caret is where the second press lands today (`{0,0}`), one press earlier. I read that from the issue calling it a "one-press lag".
+- **Case 2 (before / actual ↓):** this moves down out of the table. The issue only says the bug is symmetric. The caret on the empty line below the table can only be at column 0, but where the next press lands was not traced, so case 2 has no expected column and says so in one sentence.
+- **Not drawn:** the brief caret flash when entering from a heading. It is transient rendering, so it stays prose.
+
+**#120 (drawn).** I drew it because the reader otherwise has to work out a digit-boundary renumbering in their head. The results come from running `splitNode` directly (`scratchpad/probe120*.ts`) and re-parsing its output. ⏎ reaches `splitNode` through the `split` case in `src/plugin/grammar.ts`. Its caret comes from the `exact` placement in `src/caret-policy.ts`, which puts it on the new item. The draft says these results were not run in the editor.
+- **Case 1 (before / after):** a run `999999998. a` / `999999999. b` with a child indented 11 spaces, and ⏎ at the end of `a`. The new item becomes `999999999.·┃` and `b` becomes `1000000000. b`, which re-parses as a paragraph. Its child comes out indented **2 spaces** and sits under that paragraph.
+- **Case 2 (control):** `8.`/`9.` → `10.`. The child moves to the new content column (4 spaces) and `10. b` stays an item.
+- **No expected column:** the issue leaves the fix open (reject the operation or raise the limit), so I drew none.
+
+**New finding for #120:** at the nine-digit limit the child's indentation collapses from 11 spaces to 2. The issue does not mention this. My guess is that the prefix strip at `src/ops.ts:115` fails on a ten-digit marker, but I did not trace it. It may be worth a line in the Mechanism section.</result>
+<usage><subagent_tokens>104572</subagent_tokens><tool_uses>29</tool_uses><duration_ms>243161</duration_ms></usage>
+</task-notification>
