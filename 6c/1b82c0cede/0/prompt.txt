@@ -1,0 +1,31 @@
+better cloud environment setup and no-attribution configuration.
+a better approach to avoiding agent attribution consistently: instead of relying on the prose instructions we should use claude (and potentially other agents) native configuration that makes this behavior consistent. so locally I have this in my `~/.claude/settings.json`:
+
+```
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  }
+```
+
+and I think it should be in the repos `.claude/settings.json`, so that cloud environment also picks it up.
+
+next, we have some inconsistent env setup: I've added this setup script to the cloud environments (via UI):
+
+```
+#!/bin/bash
+
+# gh CLI ships pre-installed on cloud sessions — just add the extension.
+gh extension install github/gh-stack || true
+
+# OpenSpec CLI — needs Node 20.19+; sessions default to Node 22 on PATH.
+npm install -g @fission-ai/openspec@latest || true
+
+echo "Done: $(gh --version | head -n1); gh-stack and openspec installed."
+```
+
+
+but we also have some session start hook script configured in the repo: @.claude/settings.json and @.claude/hooks/session-start.sh . I wonder if there is a better, more explicit way to configure this, so that the necessary tools are in place whenever an agent starts a session regardless of the local/cloud env.
+
+do the research and let me know your plan
