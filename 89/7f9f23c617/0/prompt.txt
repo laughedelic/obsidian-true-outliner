@@ -1,0 +1,15 @@
+good adjustments! I like
+
+* A H with the adjusted height
+* A # with glyph weight 0.9
+* B H (glyph 0.85, digit 0.9)
+* B # (glyph 0.85, digit 0.9)
+
+
+Tall # didn't work out.
+
+I suggest that we make this configurable. two axes: H/# and twin/subscript digit (with fixed weights).
+
+there was a prior follow-up about making all marker icons configurable, so this could be a start of that. 
+
+move ahead with recording decisions and writing a proposal. fix the branch name and open a PR (make sure to target latest main)
