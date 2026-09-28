@@ -1,0 +1,2 @@
+let's try a hybrid table approach. isn't it possible to use code blocks inside a table? 
+I want option A, but separate tables per example, with a code block inside each cell, and the keystrokes in the heading (above the result column). let's try that?
