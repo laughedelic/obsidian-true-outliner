@@ -1,0 +1,12 @@
+* symbols
+   * how about `│` for caret? it looks the same as `|`, but a bit taller and doesn't collide with the table syntax 
+      * (btw, `|` did clash with the table syntax in your own message rendering, nothing to do about it, just a fun fact)
+   * I'm on a fence about selection. it adds extra symbols that misalign the text and interfere with legibility. is there a way to show it using some underline unicode symbols that don't take extra space? it might not work in monospace though.. any similar ideas?
+   * `∎` is not very clear and `␄` is precise, but too small and hard to read. how about `∅`? I think it's used in diffs sometimes to show a missing EOL on the last line. but it could be placed on a separate line to indicate the end of the document when missing newline is not important.
+      * don't use it when the missing newline or the end of document is not directly relevant to the example
+   * let's try `⏵   ` for tab. I'm not happy with any options, but this seems okay.
+   * `·` for trailing space and any space that appears next to tabs, e.g. continuation line space (e.g. `⏵   ⏵   ··- b`)
+   * could also add `‸` to indicate the insertion/paste point
+   * blank line is fine when there is nothing
+* the rest of suggestions seem okay.
+* how about making it a project-local skill? I'd add it to AGENTS.md, but it will probably eat too much space in the core instructions that should be concise. and global options don't work because we want this to stick in the cloud-based Claude sessions and other agents as well
