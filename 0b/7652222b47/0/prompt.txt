@@ -1,0 +1,26 @@
+<task-notification>
+<task-id>a64989c3c659bfae0</task-id>
+<tool-use-id>REDACTED</tool-use-id>
+<output-file>/private/tmp/claude-502/-Users-laughedelic-Code-obsidian-true-outliner/9843d887-c146-4c39-9364-704b1525b520/tasks/a64989c3c659bfae0.output</output-file>
+<status>completed</status>
+<summary>Agent "Redraw examples in #155" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>I wrote the new body for issue #155 to `/private/tmp/claude-502/-Users-laughedelic-Code-obsidian-true-outliner/9843d887-c146-4c39-9364-704b1525b520/scratchpad/issues/155.new.md`. Nothing on GitHub was touched and nothing was committed. Every column block came from `layout.mjs`.
+
+**What I converted**
+- **Symptom section:** the two separate before/after `markdown` blocks are now **Case 1**, with `before`, `actual` and `expected` columns. The `expected` column is the mode OFF result from the table's first row. A one-line legend (`┆ ┃ · ⏵`) comes just before it.
+- **Measured table:** each row became its own case. Row 1 is Case 1, and rows 2–7 are **Cases 2–7**. The three rows that fail have `actual` and `expected` columns. The four rows that work in both modes (content start, column 0, Shift+Enter, typing `x`) show only `before`, with "Correct in both modes." The issue gives no result text for those four, so I drew none.
+- **Two inline examples in prose:** the callout example (`&gt; [!note] title` / `&gt; body` → `y` / `&gt; `) and the quoted list (`&gt; ⇥- nested` → `d` / `&gt; ⇥- `) are now **Cases 8 and 9**. The sentence that listed them now points to "case 8" and "case 9".
+- **Later reference:** "The asymmetry with Shift+Enter" now points to "(case 6)".
+- **Added:** a `&lt;details&gt;&lt;summary&gt;To reproduce&lt;/summary&gt;` section with three notes you can paste, and where the caret goes for each case. The case 9 note uses a real tab.
+
+**Carets and behaviour I inferred**
+- **Carets after the press:** none are drawn. The issue doesn't state them, and the code can't tell us where a buggy rewrite leaves the caret. The body says they were not measured, and this applies to the `expected` columns too.
+- **Starting caret in Cases 8 and 9:** the issue doesn't say where the caret sits. I put it at the end of the last line (`body┃`, `nested┃`), because the issue says the character just before the caret is what survives, and `y` and `d` are the last letters. The body says so in one sentence.
+- **Case 4 ("Enter at column 0"):** the row doesn't name a line. I put the caret at column 0 of `&gt; alpha`, since every other row in the table uses that line.
+
+**Left unchanged, possibly ambiguous**
+- "A one-line quote" and "a quote written after a paragraph" are mentioned without any content, so there was nothing to draw.
+- I kept the code-level material as it was: `planKey`, the `\n&gt; ` insertion, and the commit and PR references.</result>
+<usage><subagent_tokens>61248</subagent_tokens><tool_uses>6</tool_uses><duration_ms>63570</duration_ms></usage>
+</task-notification>
