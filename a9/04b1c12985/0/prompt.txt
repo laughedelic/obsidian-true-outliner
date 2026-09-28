@@ -1,0 +1,9 @@
+this is very close. let's nail the details before deciding. show me the same examples but with a couple of adjustments:
+
+* `┃` for more visible caret
+* no space between the edge and the content
+* two variants for the edge: `┊` and `┆`
+* two variants for the space: normal ` ` and `·`
+* add some examples with underline selection and with tabs, tabs+spaces indentation (continuation lines), and trailing space
+* `∅` is fine
+* the rest looks really good
