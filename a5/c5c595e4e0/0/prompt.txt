@@ -1,0 +1,6 @@
+okay. very hard choice! I like both H and # variants. font-based digit looks best, but I understand that it's not stable and might backfire. so the outline-based digit is a good compromise (if I understood the tradeoffs right).
+
+* discard I, J, C, D options. keep A and B.
+* A doesn't look good with H because it makes it to thin. maybe it would help to make it a bit shorter (same height as the digit) to balance it out.
+   * the opposite for # in B: let's try to make it taller. as a separate option.
+* B looks good with both, but weights need to be adjusted: glyph at 0.85 and digit at 0.9.
