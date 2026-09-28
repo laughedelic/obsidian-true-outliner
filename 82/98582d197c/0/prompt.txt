@@ -1,0 +1,1 @@
+let's make new distinct icons for the headings: H1-6. check previous docs and ask entire to dig up previous discussion about that. then show me some options. each icon should fit the same size to avoid problems with existing assumptions around decorations. let's try with the number same size as the H letter, as well as a subscript form, and some other options (surprise me).
