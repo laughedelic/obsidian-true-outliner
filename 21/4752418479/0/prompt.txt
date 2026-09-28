@@ -1,0 +1,22 @@
+<task-notification>
+<task-id>ae090843821c5b5ee</task-id>
+<tool-use-id>toolu_01PvMXekfLf2ejsPoc4qMGrU</tool-use-id>
+<output-file>/private/tmp/claude-502/-Users-laughedelic-Code-obsidian-true-outliner/9843d887-c146-4c39-9364-704b1525b520/tasks/ae090843821c5b5ee.output</output-file>
+<status>completed</status>
+<summary>Agent "Redraw examples in #136" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>I've written the new body to `/private/tmp/claude-502/-Users-laughedelic-Code-obsidian-true-outliner/9843d887-c146-4c39-9364-704b1525b520/scratchpad/issues/136.new.md`. Nothing on GitHub was touched and nothing was committed.
+
+**What I converted:** the issue had one set of examples, the four-row table under "Measured against `parse()`". Each row is a document written as `- alpha` / `` / `⇥&gt; quote child`, and the table gives the kind we assign it.
+- It is now one block of four side-by-side columns (Cases 1–4), made with `layout.mjs`. Each column is headed with its case number and that kind: `1: quote`, `2: paragraph`, `3: paragraph`, `4: paragraph`.
+- The intro line was reworded to explain the column headers and carries the legend (`┆` is a column's left edge, `⏵` is a tab, the blocks are Markdown source). It also says what separates cases that look alike: case 1 is indented by two spaces, case 3 by four, cases 2 and 4 by one tab.
+- I added a `&lt;details&gt;&lt;summary&gt;To reproduce&lt;/summary&gt;` section with the four documents, ready to paste. They use real tabs and spaces, and the reader looks at how the third line renders.
+
+**Carets and behaviour:** none of the examples involves an edit, so I drew no carets and didn't need a note saying they weren't measured. I added nothing beyond the kinds the table gives. In particular, there's no "expected" column, because the issue implies the right kinds but never lists them per row.
+
+**Left unchanged:**
+- The regex names and `^ {0,3}` under Mechanism, which are code-level.
+- The bullet list under Reach. It describes shapes in words ("a quote or heading nested two items deep") rather than giving concrete documents, and drawing them would mean adding content the issue doesn't state.
+- Every other section, word for word. No later text pointed at a table row, so there were no references to fix.</result>
+<usage><subagent_tokens>56175</subagent_tokens><tool_uses>4</tool_uses><duration_ms>32574</duration_ms></usage>
+</task-notification>
