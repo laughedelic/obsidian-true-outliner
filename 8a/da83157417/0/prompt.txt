@@ -1,0 +1,5 @@
+* let's change the line-level selection symbol to `▒`, it's more monospace. I think block selection shouldn't show caret because it's not active in that mode.
+* I'm not sure the whitespace selection underline is important because it's unreachable in the actual editor (Obsidian) with the outline mode on. right? so it's more about separating character-level selection via underline vs. block-level via per-line symbol indication.
+* explain what you said about clipboard.
+* it might be good to show cursor position after pasting (since it's active)
+* let's also try using table layout to show before/after horizontally. I want to see if it looks better. it might not be a universal preference, but might look better in some cases
