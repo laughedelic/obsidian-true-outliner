@@ -1,0 +1,11 @@
+* drop E/F/G/H. good attempts, but not good candidates.
+* C and D are most legible, but don't indicate heading type clearly and could be confused with numbered lists.
+* I'm leaning towards A or B. B could be neater, but makes the number too small. but let's keep it for comparison for now.
+* I want to experiment with it a bit more:
+   * first, let's check how https://github.com/liamcain/obsidian-lapel does this. it looks like option A, but numbers are more natural which makes them more distinct (and therefore more legible). can we achieve the same here?
+   * second, I want to see a variation with `#` instead of `H`, since that's also the heading markdown syntax. 
+   * let's also play with the weight if possible. thinner letter, or thinner humber, or both. could make it more legible at smaller sizes.
+   * any other ideas?
+
+
+update the mockup. keep the general format for comparison the same
