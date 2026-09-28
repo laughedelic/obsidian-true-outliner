@@ -1,0 +1,26 @@
+Set up GitHub Discussions for `laughedelic/obsidian-true-outliner` and seed them. This is one-time setup and nothing gets committed, except one small follow-up noted at the end. Run it from a local session: Discussions exist only in GraphQL, and a cloud session's GitHub proxy refuses GraphQL outright (see `docs/cloud-sessions.md`).
+
+Discussions are already enabled on the repository and hold nothing. Until the plugin reaches the community directory, this is the only surface where interested people can reach the project, so the categories should invite participation rather than just sort traffic.
+
+**Create these categories**, replacing the defaults where they overlap:
+
+- `Announcements`, announcement format, maintainer-only posts. For beta builds installable through BRAT.
+- `Design questions`, question format so answers can be marked. For questions that do not close by being worked on.
+- `Ideas`, open discussion. For feature proposals before they are concrete enough to be issues.
+- `Q&A`, question format. For support and how-does-this-work.
+- `Show and tell`, open discussion, if it is cheap to add. Real vaults are where several defects so far came from.
+
+**Then move the open design questions in.** `AGENTS.md` already says a question that does not close by being worked on belongs in Discussions rather than the tracker, and issue #157 names the ones waiting. Open one discussion in `Design questions` per item, each carrying the question, the readings already measured and a link to its research note rather than a copy of its contents:
+
+- Whether a list following a paragraph is that paragraph's child. `docs/research/list-paragraph-mapping.md`, open question Q34. Four candidate readings, the indentation encoding ruled out by measurement, and a spike costing 27 of 825 tests.
+- The affordance budget: four gestures against one 14px gutter, with a task's mark already a checkbox. `docs/research/decoration-follow-ups.md`. Six reference outliners are tabulated there and none has this problem.
+- Whether indented code blocks after an emptied list stack should be modelled, Q35 in `docs/research/open-questions.md`.
+- Outline decorations in reading mode, and mirrors via embedded editors, from `docs/research/surfaces-and-embedding.md`.
+
+Write each in team voice, using "we" and "our" and never "you", per the conventions in `AGENTS.md`.
+
+**Pin one discussion** in `Announcements` that says what the plugin is, how to install a beta through BRAT, and where each kind of message goes. Keep it short; the README is the long version.
+
+**Finally**, open a small PR that updates `.github/ISSUE_TEMPLATE/config.yml`. Its two contact links currently both point at the bare Discussions tab because no categories existed when it was written. Point them at the `Q&A` and `Design questions` category URLs, and add a link to `Ideas`. Branch as `chore/discussion-links`, per the branching rules in `CLAUDE.md`.
+
+Report the category URLs and the discussion numbers you created.
