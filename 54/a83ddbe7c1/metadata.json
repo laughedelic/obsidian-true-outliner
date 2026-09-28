@@ -1,0 +1,25 @@
+{
+  "cli_version": "0.11.3",
+  "checkpoint_id": "54a83ddbe7c1",
+  "strategy": "import",
+  "commit_sha": "04879ad33a3ea1f47c3cf4513b6664c7be7b2241",
+  "checkpoints_count": 1,
+  "files_touched": null,
+  "sessions": [
+    {
+      "metadata": "/54/a83ddbe7c1/0/metadata.json",
+      "transcript": "/54/a83ddbe7c1/0/full.jsonl",
+      "compact_transcript": "/54/a83ddbe7c1/0/transcript.jsonl",
+      "content_hash": "/54/a83ddbe7c1/0/content_hash.txt",
+      "prompt": "/54/a83ddbe7c1/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 14,
+    "cache_creation_tokens": 7784,
+    "cache_read_tokens": 3953679,
+    "output_tokens": 5057,
+    "api_call_count": 7
+  },
+  "imported": true
+}
