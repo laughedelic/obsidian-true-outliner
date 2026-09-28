@@ -1,0 +1,1 @@
+everything looks great. can you add a demo in the settings? so that while changing options user can see the preview of the marker
