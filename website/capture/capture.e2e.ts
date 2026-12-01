@@ -28,6 +28,23 @@ import * as path from 'node:path';
 import * as h from '../../e2e-tests/helpers.js';
 import { waitForBacklinkIndexReady } from '../../e2e-tests/footer.js';
 
+/** The parts of Electron's renderer API that size the window. */
+interface ElectronLike {
+  remote?: {
+    getCurrentWindow?: () => { setSize(width: number, height: number): void; getSize(): number[] };
+  };
+}
+
+/** Obsidian's editor keeps its CodeMirror view on an undeclared `cm`. */
+interface EditorWithCm {
+  cm: { dom: HTMLElement; contentDOM: HTMLElement };
+}
+
+/** The settings modal, which Obsidian's typings leave off `App`. */
+interface AppWithSetting {
+  setting: { shouldUsePopout: () => boolean; open(): void; openTabById(id: string): void; close(): void };
+}
+
 const OUT = path.join(process.cwd(), 'website', 'capture', 'out');
 const SHOTS = path.join(OUT, 'shots');
 const DOM = path.join(OUT, 'dom');
@@ -133,8 +150,8 @@ const WINDOW = { width: 1280, height: 800 };
 async function frameWindow(): Promise<void> {
   if (!h.IS_MOBILE_RUN) {
     const size = await browser.execute((w: number, ht: number) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const electron = (window as any).electron ?? (window as any).require?.('electron');
+      const host = window as unknown as { electron?: ElectronLike; require?: (id: string) => ElectronLike };
+      const electron = host.electron ?? host.require?.('electron');
       const win = electron?.remote?.getCurrentWindow?.();
       if (!win) return null;
       win.setSize(w, ht);
@@ -287,9 +304,8 @@ async function clickMark(selector: string, index = 0): Promise<void> {
         ({ app, obsidian }, all) => {
           const view = app.workspace.getActiveViewOfType(obsidian.MarkdownView);
           if (!view) return 0;
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const cm = (view.editor as any).cm;
-          return (cm.dom as HTMLElement).querySelectorAll(all).length as number;
+          const { cm } = view.editor as unknown as EditorWithCm;
+          return cm.dom.querySelectorAll(all).length;
         },
         all,
       )) > index,
@@ -299,9 +315,8 @@ async function clickMark(selector: string, index = 0): Promise<void> {
     ({ app, obsidian }, all, index) => {
       const view = app.workspace.getActiveViewOfType(obsidian.MarkdownView);
       if (!view) throw new Error('no active markdown view');
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const cm = (view.editor as any).cm;
-      const mark = (cm.dom as HTMLElement).querySelectorAll(all)[index] as HTMLElement | undefined;
+      const { cm } = view.editor as unknown as EditorWithCm;
+      const mark = cm.dom.querySelectorAll(all)[index] as HTMLElement | undefined;
       if (!mark) throw new Error(`no element ${all}[${index}]`);
       const r = mark.getBoundingClientRect();
       const x = r.left + r.width / 2;
@@ -346,8 +361,7 @@ function dumpDom(name: string): Promise<void> {
     .executeObsidian(({ app, obsidian }) => {
       const view = app.workspace.getActiveViewOfType(obsidian.MarkdownView);
       if (!view) throw new Error('no active markdown view');
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return ((view.editor as any).cm.contentDOM as HTMLElement).innerHTML as string;
+      return (view.editor as unknown as EditorWithCm).cm.contentDOM.innerHTML;
     })
     .then((html) => {
       fs.mkdirSync(DOM, { recursive: true });
@@ -469,8 +483,7 @@ describe('website captures', function () {
       // screenshot of the main window never shows; the in-window modal is
       // asked for explicitly.
       await browser.executeObsidian(({ app }) => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const setting = (app as any).setting;
+        const { setting } = app as unknown as AppWithSetting;
         setting.shouldUsePopout = () => false;
         setting.open();
         setting.openTabById('true-outliner');
@@ -482,8 +495,7 @@ describe('website captures', function () {
       await browser.pause(500);
     });
     await browser.executeObsidian(({ app }) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (app as any).setting.close();
+      (app as unknown as AppWithSetting).setting.close();
     });
   });
 
