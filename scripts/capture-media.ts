@@ -5,7 +5,7 @@
  *   npm run docs:capture -- --encode  # encode what website/capture/out holds
  *
  * Capture runs `website/capture/capture.e2e.ts` through the e2e dev loop
- * (`scripts/e2e-narrow.mjs`), once under the desktop config and once under
+ * (`scripts/e2e-narrow.ts`), once under the desktop config and once under
  * mobile emulation, so it needs the same Obsidian cache the e2e suite uses —
  * `OBSIDIAN_CACHE` and `OBSIDIAN_VERSION` are passed through untouched.
  *
@@ -17,7 +17,7 @@
  * behind is `out/dom/`, the Live Preview markup the spec dumps for reference.
  */
 
-import { spawnSync } from 'node:child_process';
+import { spawnSync, type SpawnSyncOptions } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +30,7 @@ const ffmpeg = process.env.FFMPEG ?? 'ffmpeg';
 
 const encodeOnly = process.argv.includes('--encode');
 
-function run(cmd, args, opts = {}) {
+function run(cmd: string, args: string[], opts: SpawnSyncOptions = {}): void {
   const r = spawnSync(cmd, args, { cwd: root, stdio: 'inherit', ...opts });
   if (r.status !== 0) {
     console.error(`[capture-media] ${cmd} ${args.join(' ')} exited ${r.status}`);
@@ -42,8 +42,8 @@ function run(cmd, args, opts = {}) {
 
 if (!encodeOnly) {
   rmSync(out, { recursive: true, force: true });
-  run(process.execPath, ['scripts/e2e-narrow.mjs', spec]);
-  run(process.execPath, ['scripts/e2e-narrow.mjs', spec, '--mobile']);
+  run(process.execPath, ['scripts/e2e-narrow.ts', spec]);
+  run(process.execPath, ['scripts/e2e-narrow.ts', spec, '--mobile']);
 }
 
 if (!existsSync(out)) {
@@ -68,20 +68,25 @@ const HALVE = 'scale=trunc(iw/4)*2:trunc(ih/4)*2';
  * shapes and stay whole.
  */
 const NOTE_COLUMN = 'crop=760:ih:260:0';
-const keepsWholeWindow = (name) => /^(settings|mobile-)/.test(name);
-const filters = (name) => (keepsWholeWindow(name) ? HALVE : `${HALVE},${NOTE_COLUMN}`);
+const keepsWholeWindow = (name: string): boolean => /^(settings|mobile-)/.test(name);
+const filters = (name: string): string => (keepsWholeWindow(name) ? HALVE : `${HALVE},${NOTE_COLUMN}`);
 
 const clipsDir = path.join(media, 'clips');
 const shotsDir = path.join(media, 'shots');
 mkdirSync(clipsDir, { recursive: true });
 mkdirSync(shotsDir, { recursive: true });
 
-const sizes = [];
-const record = (file) => sizes.push({ file: path.relative(root, file), bytes: statSync(file).size });
+const sizes: { file: string; bytes: number }[] = [];
+const record = (file: string): number => sizes.push({ file: path.relative(root, file), bytes: statSync(file).size });
 
-function encodeClip(dir) {
+interface Frame {
+  file: string;
+  dwellMs: number;
+}
+
+function encodeClip(dir: string): void {
   const name = path.basename(dir);
-  const { frames } = JSON.parse(readFileSync(path.join(dir, 'frames.json'), 'utf-8'));
+  const { frames } = JSON.parse(readFileSync(path.join(dir, 'frames.json'), 'utf-8')) as { frames: Frame[] };
   // The concat demuxer takes dwell as a per-entry duration but never honours
   // the last entry's own: the final frame is listed twice so the real last
   // dwell counts, and the output is cut at the sum of the dwells, since the
@@ -89,7 +94,9 @@ function encodeClip(dir) {
   const list = frames
     .map((f) => `file '${path.join(dir, f.file)}'\nduration ${(f.dwellMs / 1000).toFixed(3)}`)
     .join('\n');
+  const first = frames[0];
   const last = frames[frames.length - 1];
+  if (!first || !last) return;
   const listFile = path.join(dir, 'concat.txt');
   writeFileSync(listFile, `${list}\nfile '${path.join(dir, last.file)}'\n`);
   const total = (frames.reduce((sum, f) => sum + f.dwellMs, 0) / 1000).toFixed(3);
@@ -100,16 +107,16 @@ function encodeClip(dir) {
   const webm = path.join(clipsDir, `${name}.webm`);
   run(ffmpeg, [...common, '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuv420p', '-crf', '33', '-b:v', '0', '-row-mt', '1', '-an', webm]);
   const poster = path.join(clipsDir, `${name}.png`);
-  encodePng(path.join(dir, frames[0].file), poster);
+  encodePng(path.join(dir, first.file), poster);
   for (const f of [mp4, webm, poster]) record(f);
 }
 
-function encodePng(from, to) {
+function encodePng(from: string, to: string): void {
   const name = path.basename(to, '.png');
   run(ffmpeg, ['-loglevel', 'error', '-y', '-i', from, '-vf', filters(name), '-compression_level', '100', '-pred', 'mixed', to]);
 }
 
-function encodeShot(file) {
+function encodeShot(file: string): void {
   const target = path.join(shotsDir, path.basename(file));
   encodePng(file, target);
   record(target);

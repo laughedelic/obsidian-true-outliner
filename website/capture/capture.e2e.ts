@@ -7,10 +7,10 @@
  * harness whole — the vault, the plugin build, the notice recorder, the drift
  * restore — and so a failure names the one capture that broke.
  *
- *   node scripts/e2e-narrow.mjs website/capture/capture.e2e.ts            # desktop
- *   node scripts/e2e-narrow.mjs website/capture/capture.e2e.ts --mobile   # the phone shot
+ *   node scripts/e2e-narrow.ts website/capture/capture.e2e.ts            # desktop
+ *   node scripts/e2e-narrow.ts website/capture/capture.e2e.ts --mobile   # the phone shot
  *
- * `scripts/capture-media.mjs` runs both and encodes the output. Frames land
+ * `scripts/capture-media.ts` runs both and encodes the output. Frames land
  * under `website/capture/out/`: one PNG per still in `shots/`, one directory
  * of numbered frames plus a `frames.json` of dwell times per clip.
  *
@@ -25,8 +25,8 @@ import { obsidianPage } from 'wdio-obsidian-service';
 import { Key } from 'webdriverio';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import * as h from '../../e2e/helpers.js';
-import { waitForBacklinkIndexReady } from '../../e2e/footer.js';
+import * as h from '../../e2e-tests/helpers.js';
+import { waitForBacklinkIndexReady } from '../../e2e-tests/footer.js';
 
 const OUT = path.join(process.cwd(), 'website', 'capture', 'out');
 const SHOTS = path.join(OUT, 'shots');
