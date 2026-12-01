@@ -1,6 +1,6 @@
 ---
 type: "research"
-description: "Why three paste cases fail on Obsidian 1.14.4 and pass on 1.13.7 (#372): with Smart lists on, 1.14.4's own paste hook (`tryCollapseListMarker`) turns a list pasted at a list item's content start into a replacement of the item's marker, which our classifier reads as an ordinary within-node edit and passes; the two transactions side by side, which pastes it reaches, and what it drops (the first pasted line's indentation); where Obsidian's paste handling starts and how it picks the text, the same code on both builds, and the CodeMirror handler order that lets a plugin take a paste after `editor-paste` and before Obsidian's hook; everything Smart lists reaches and what public API can and cannot do about it; the prototypes measured on both builds, desktop and mobile emulation, with what five review rounds found in the text choice, the settings and the destinations; the rule that writes a pasted list item without repeating its destination's marker; a differential check of 1344 generated clipboards against Obsidian's own paste, at an empty note, an empty list item and two selections, under both paste settings and as a drop, which found the gaps the maintainer's decisions close (a list beside a file taken as text, every HTML paste taken as converted, its links included) and then none on either build; how a text drop and the mobile Paste command reach the editor; a structural paste over a selection that loses text on main (#378); how to run a 1.14.4 build in a cloud session when the harness's own download fails"
+description: "Why three paste cases fail on Obsidian 1.14.4 and pass on 1.13.7 (#372): with Smart lists on, 1.14.4's own paste hook (`tryCollapseListMarker`) turns a list pasted at a list item's content start into a replacement of the item's marker, which our classifier reads as an ordinary within-node edit and passes; the two transactions side by side, which pastes it reaches, and what it drops (the first pasted line's indentation); where Obsidian's paste handling starts and how it picks the text, the same code on both builds, and the CodeMirror handler order that lets a plugin take a paste after `editor-paste` and before Obsidian's hook; everything Smart lists reaches and what public API can and cannot do about it; the prototypes measured on both builds, desktop and mobile emulation, with what six review rounds found in the text choice, the settings and the destinations; the rule that writes a pasted list item without repeating its destination's marker; a differential check of 1344 generated clipboards against Obsidian's own paste, at an empty note, an empty list item and two selections, under both paste settings and as a drop, which found the gaps the maintainer's decisions close (a list beside a file taken as text, every HTML paste taken as converted, its links included) and then none on either build; how a text drop and the mobile Paste command reach the editor; a structural paste over a selection that loses text on main (#378); how to run a 1.14.4 build in a cloud session when the harness's own download fails"
 ---
 
 # Obsidian's smart-list paste: a marker rewrite our filter does not read as a paste
@@ -565,10 +565,11 @@ It found:
   read-only extension or an input filter through `registerEditorExtension` cannot take it off
   without private API. The delta now states the guard, and the tests append their extensions to
   their own editor;
-- the marker rule's prefix includes `>`, so a quoted list `> - a` / `> - b` on an empty item gives
-  `- A` / `- a` / (blank) / `> - b` on both builds, the quote dropped from the first line only, as
-  1.14.4's collapse drops it; 1.13.7 gives `- A` / `- > - a` / `> - b`. The maintainer kept 1.14.4's
-  formula on every build (2026-12-01);
+- the marker rule's prefix includes `>`, so a quoted list `> - a` / `> - b` on an empty item loses
+  the quote from its first line only, on both builds, as 1.14.4's collapse drops it; 1.13.7 gives
+  `- A` / `- > - a` / `> - b`. The maintainer kept 1.14.4's formula on every build (2026-12-01).
+  The review measured it at a note's end with no final newline, where a blank line separates the
+  quote; round 6 measured the other shapes;
 - the check compares the text a taken paste dispatched and nothing else: with `userEvent:
   'input.paste'` removed from the structural dispatch, #372 is back in the app and the analysis
   reports no disagreement. It reaches no caret, no destination with several ranges and no
@@ -579,6 +580,49 @@ It found:
 Beyond the change: a plain text beside a different `text/uri-list` is written by Obsidian as a link
 whose text spans lines, and the enforcement then edits the link's text, on `main` as with the
 handler (#395).
+
+## Review round 6
+
+The deep review of fc1c24c measured on 1.13.7, 1.14.4 and 1.15.1, desktop and mobile emulation,
+with the eighth prototype in place. It found:
+
+- two marker-rule results depend on how the note ends. A quoted list `> - a` / `> - b` on the empty
+  item of `- A` / `- `, the same on every build, with the prototype and with `main` on 1.14.4:
+
+  | Before | After |
+  | --- | --- |
+  | `- A⏎- ┃`, no final newline | `- A⏎- a⏎⏎> - b┃` |
+  | `- A⏎- ┃⏎`, a saved note | `- A⏎- a⏎> - b┃⏎` |
+  | `- A⏎- ┃⏎- Z` | `- A⏎- a⏎⏎> - b⏎⏎- Z` |
+
+  and `- a` with a CRLF, or an LF, line break gives `- A⏎- a┃` in the first shape and
+  `- A⏎- a⏎┃⏎` in the second. The delta's scenarios now state the saved-note shape; the probe's
+  empty item is the first;
+- removing the pin puts the suites on 1.15.1 (below), which the plan did not name;
+- two scenarios of "Structural pastes splice at node boundaries" said a childless item and a
+  multi-line fragment paste "exactly as stock Obsidian", which a list beside a file and HTML with
+  the conversion off no longer do; the delta modifies them.
+
+## Obsidian 1.15.1
+
+The newest build when round 6 ran (installer 1.15.1, Electron 43). The weekly newest-installer run
+of 2026-11-23 on `main` fails the three cases of #372 on it, desktop and mobile, as 1.14.4 does. Its
+`app.js` is a new bundle, read function by function against 1.14.4's:
+
+- `handleDataTransfer`, `tryPasteUrl` and the collapse (`tryCollapseListMarker`, now a call into a
+  module-level helper) hold the same logic, branch for branch; the editor's `paste` DOM handler is
+  still the clipboard manager's `handlePaste`, which fires `editor-paste` and stops on
+  `defaultPrevented`;
+- the paste hook gains one branch after the files: on desktop, with no plain text and Shift not
+  held, it inserts the operating system's clipboard file (`insertNativeClipboardFile`). The handler
+  takes such a paste only when it chose Markdown or converted HTML, which Obsidian's hook inserts
+  before that branch, so the result matches with the conversion on; with it off, an HTML-only
+  clipboard is converted where 1.15.1 with outline mode off tries a native file.
+
+With the prototype, all 13 drawn cases give the 1.13.7 and 1.14.4 result on 1.15.1, desktop and
+mobile emulation, and 18 synthetic pastes (CRLF, files at a paragraph, mid-text and on an item, two
+carets, the quoted list, a handled `editor-paste`, a URL over a selection) give 1.14.4's, desktop.
+The order Obsidian's handler, `editor-paste`, then ours holds. Every run used installer 1.5.8.
 
 ## Reading the rewrite instead: the first prototype
 
@@ -651,7 +695,8 @@ both e2e jobs in place of `latest`.
 
 ## Running a 1.14.4 build in a cloud session
 
-The cache the session starts with holds 1.13.7 and the Electron 28 installer. A run on 1.14.4 first
+The cache the session starts with held 1.13.7 and the Electron 28 installer in October; by round 6
+it held 1.15.1 only, and 1.13.7, 1.14.4 and chromedriver 28.2.3 were fetched the way below. A run on 1.14.4 first
 fetches the 1.14.4 asar and, for the installer's Electron 28.2.3, a 155 MB chromedriver. In this
 session the harness's download stopped mid-transfer with an undici assertion (`Parser.finish`,
 `client-h1.js:374`): the first run left an unfinished asar directory, and after the asar was in place

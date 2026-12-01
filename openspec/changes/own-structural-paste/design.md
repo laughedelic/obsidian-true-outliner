@@ -175,9 +175,11 @@ ordinary edit and passes, as Obsidian's own does on 1.14.4.
 
 The list prefix the rule drops is the one 1.14.4's collapse reads: indentation, any `>` quote
 markers, the marker and a task box. A quoted list pasted on an empty item therefore loses its `> `
-on its first line only, and the enforcement separates the rest of the quote from the item:
-`> - a` / `> - b` on the empty item of `- A` / `- ` gives `- A` / `- a` / (blank) / `> - b` on both
-builds, which is 1.14.4's own result (the maintainer's decision, 2026-12-01, round 5).
+on its first line only: `> - a` / `> - b` on the empty item of `- A` / `- ` in a saved note gives
+`- A` / `- a` / `> - b` on every build, 1.14.4's own result (the maintainer's decision, 2026-12-01,
+round 5). The rule's dispatch from a caret is a replacement, which the enforcement passes as an
+ordinary edit; a blank line appears before the quote only where Obsidian's Markdown makes one, at a
+note's end with no final newline or before a following node (round 6).
 
 - *Leave a quoted first line to Obsidian.* 1.13.7 keeps the quote whole as `- > - a`, and 1.14.4
   drops the `> ` all the same, so the builds would differ; the decision was one rule on every build.
@@ -241,7 +243,7 @@ after the marker rule (round 5 of the review).
   each line at its caret line's start; the rule writes it at the range instead. Unmeasured for several
   ranges; for one range, the design's "Inserted at the selection" applies.
 - [A future Obsidian moves its paste handling into a DOM handler that runs after ours, or stops
-  firing `editor-paste` before it] → The prototype measured the order on 1.13.7 and 1.14.4 only; the
+  firing `editor-paste` before it] → The prototype measured the order on 1.13.7, 1.14.4 and 1.15.1; the
   weekly newest-build run and the drawn cases on both builds show a change.
 - [A real paste on iOS or Android arrives differently] → Unmeasured; Chromium's mobile emulation
   delivers the same `paste` event.
@@ -260,6 +262,13 @@ after the marker rule (round 5 of the review).
   1.14.4 the collapsed text at a marker and the file elsewhere.
 - [A quoted list pasted on an item] → Its first line loses its `> `, the rest stays a quote, as on
   1.14.4 today; 1.13.7 kept the quote whole after a repeated marker.
+
+- [Obsidian 1.15.1's paste hook inserts the operating system's clipboard file when a desktop
+  clipboard has no plain text and no files of its own] → The handler takes such a paste only when
+  it chose Markdown or converted HTML, which Obsidian's hook inserts before that branch, so with the
+  conversion on the result is Obsidian's. With the conversion off, an HTML-only clipboard is
+  converted where 1.15.1 with outline mode off tries a native file (round 6 of the review; the
+  note, "Obsidian 1.15.1").
 
 ## Migration Plan
 

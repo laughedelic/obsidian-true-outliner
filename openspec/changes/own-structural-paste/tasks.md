@@ -66,15 +66,18 @@
   `userEvent: 'input.paste'`, and `scrollIntoView` for the plain text only; it returns true, and
   false when none of these applies. Verify with `npm test`, `npm run lint` and `npm run typecheck`.
 
-## 2. In the app, on 1.13.7 and on 1.14.4
+## 2. In the app, on 1.13.7, 1.14.4 and 1.15.1
 
-Every run in this group is made on both builds (`OBSIDIAN_VERSION=1.13.7` and `=1.14.4`), desktop
-and `--mobile`. Setting up a 1.14.4 build in a cloud session is in the research note's last section.
+Every run in this group is made on three builds (`OBSIDIAN_VERSION=1.13.7`, `=1.14.4` and
+`=1.15.1`, the newest, which the suites run once 3.1 removes the pin), desktop and `--mobile`.
+"Every build" below means these three, and a result held to 1.14.4 holds to 1.15.1 too, whose paste
+code is 1.14.4's with one branch added (the note, "Obsidian 1.15.1"). Setting up the builds in a
+cloud session is in the research note's last section.
 
 - [ ] 2.1 Run the three failing cases in narrow mode: `61-selection-enforcement` "pasting a
   mixed-depth", `62-outline-edit-enforcement` "SOLE child at a deep level" and `80-outline-zoom` "a
   paste at a root WITH children". Negative control: with the handler unregistered, each fails on
-  1.14.4 and passes on 1.13.7.
+  1.14.4 and 1.15.1 and passes on 1.13.7.
 - [ ] 2.2 Add drawn cases under `e2e-tests/cases/node-edit-enforcement/` for the payloads whose
   first-line indentation decides the tree: the sibling payload (`  - a` / `  - b`) into the empty
   item of `- A` / `- `, and a mixed-depth one whose first line is deeper than a later root
@@ -83,10 +86,10 @@ and `--mobile`. Setting up a 1.14.4 build in a cloud session is in the research 
   replaces it" before they are committed. Negative control: both fail on 1.14.4 with the handler
   unregistered. A payload that is only deep, `    - x` / `      - y`, keeps its tree through 1.14.4's
   collapse (round 3 of the review), so it is not one of them. A structural paste on an empty task
-  item is left out: it lands after the item on both builds, against that scenario, the defect #374.
+  item is left out: it lands after the item on every build, against that scenario, the defect #374.
   Add drawn cases for the marker rule beside them: a lone item on an empty item, on an empty task
   item, a pasted task, a pasted task on an empty task item, a numbered item, a non-empty item's
-  start, and a quoted list `> - a` / `> - b` on an empty item, each recorded on both builds and platforms, with each clipboard ending in `∅`: a
+  start, and a quoted list `> - a` / `> - b` on an empty item, each recorded on every build and both platforms, with each clipboard ending in `∅`: a
   clipboard column otherwise ends in a newline, which pushes the item's text onto a line of its own
   (round 4 of the review). Negative control: each gives `- - a` (or its like) on 1.13.7 with the
   handler unregistered.
@@ -99,7 +102,7 @@ and `--mobile`. Setting up a 1.14.4 build in a cloud session is in the research 
     with outline mode off;
   - a `clipboardInputFilter` the test registers: it changes a plain-text paste and not an HTML one,
     as Obsidian's paste does with outline mode off on 1.13.7;
-  - a plain structural text beside an `image/png`, taken: `b` under `a` and no file, on both builds;
+  - a plain structural text beside an `image/png`, taken: `b` under `a` and no file, on every build;
     and a plain paragraph beside it, left to Obsidian: the file inserted, as with outline mode off;
   - a paste on a gap line after a linewise copy (two carets with empty selections, ⌘C), which lands
     at the caret, inside the node above;
@@ -112,22 +115,24 @@ and `--mobile`. Setting up a 1.14.4 build in a cloud session is in the research 
   - `- a` beside an `image/png` on an empty item: `- a`, no file; and the same beside the image's
     own `<img>` as HTML;
   - with "Convert pasted HTML to Markdown" off, `<p><b>a</b></p>` beside the plain text `- x`, pasted
-    at the end of the paragraph `p`: `p**a**` on both builds; and the HTML text `https://example.com`
+    at the end of the paragraph `p`: `p**a**` on every build; and the HTML text `https://example.com`
     beside the plain text `x`, over the selected word `see` in `x see y`:
-    `x [see](https://example.com) y` on both builds, where outline mode off gives `x x y`;
+    `x [see](https://example.com) y` on every build, where outline mode off gives `x x y`;
   - a structural plain text and a two-paragraph one, each beside an `image/png`, on the empty item of
     `- A` / `- `: the list taken, no file; the paragraphs left to Obsidian, the file inserted;
   - a structural paste, and a lone `- a`, into an editor made read-only by the test: nothing
     inserted, as with outline mode off;
   - `- a` beside an `image/png`, pasted at the end of the paragraph `x `: `x - a`, no file, on both
     builds, where outline mode off inserts the file (the maintainer's decision of round 5);
-  - `- a` followed by a CRLF line break, through a synthetic `paste` event, on the empty item at the
-    end of `- A` / `- `: `- A` / `- a`, the caret after `a`; and at the content start of the last
+  - `- a` followed by a CRLF line break, through a synthetic `paste` event, on the empty item of
+    `- A` / `- ` in a note that ends in a newline, and in one that does not: each the same as the
+    LF text `- a⏎` there (`- A` / `- a` / and the caret on a new empty line; `- A` / `- a┃` at
+    the very end), the caret never past the document's end; and at the content start of the last
     item of `- A` / `- be`: `- A` / `- a` / `be`, the caret before `be` (measured in round 5, where
     the string's length put it one later);
   - an `editor-paste` listener, registered by the test, that handles the paste: the note keeps only
     what the listener inserted;
-  - two carets in two empty items with a two-line clipboard: `- a` and `- b` on both builds; two
+  - two carets in two empty items with a two-line clipboard: `- a` and `- b` on every build; two
     carets in two paragraphs with the two-line structural clipboard `- a` / `  - b`, and a lone
     childless item in the middle of an item's text and on a paragraph, each asserting the result
     equals the same paste with outline mode off on the same build.
@@ -135,7 +140,7 @@ and `--mobile`. Setting up a 1.14.4 build in a cloud session is in the research 
   Negative control: the four HTML pastes fail on 1.14.4 with the handler unregistered; the
   synthetic `javascript:` paste fails with the inspection unsanitized; the filter case fails with
   the filters applied on every branch; the
-  linewise case fails with the handler unregistered, on both builds; the `editor-paste` case fails
+  linewise case fails with the handler unregistered, on every build; the `editor-paste` case fails
   with the handler at `Prec.highest`; the two-paragraph case fails on 1.13.7 with the handler taking
   every number of ranges; the list beside a file fails on 1.14.4 with a choice that gives nothing
   beside files; the "Smart lists" off `- a` fails on 1.14.4 with the handler unregistered; the
@@ -173,7 +178,7 @@ and `--mobile`. Setting up a 1.14.4 build in a cloud session is in the research 
   file rule, the list test beside files, the marker rule, the HTML fallthrough, the link writer or
   the dispatch's `userEvent` removed from the handler, or the caret placed from the string's length,
   the spec fails and names the clipboards.
-- [ ] 2.5 Run the `clipboard` and `drawn-cases` groups on both builds, desktop and mobile, one run at
+- [ ] 2.5 Run the `clipboard` and `drawn-cases` groups on every build, desktop and mobile, one run at
   a time (the groups share the machine's clipboard), and quote the counts in the PR. Push the
   checkpoint and read CI's jobs, which run on the pinned build until 3.1.
 

@@ -8,7 +8,7 @@ item's marker, which drops the first pasted line's indentation, and the filter p
 replacement as an ordinary edit. Three paste cases in the `clipboard` group fail on it, desktop and
 mobile ([#372](https://github.com/laughedelic/obsidian-true-outliner/issues/372)): a pasted subtree
 keeps the depth it had in the clipboard, the file gains a blank line, and a paste at the start of
-an item with children lands in the item's own text. The same pastes pass on 1.13.7. The required
+an item with children lands in the item's own text. The same pastes pass on 1.13.7, and fail on 1.15.1, the newest build, as on 1.14.4. The required
 suites are held on that build until this is fixed (#359), and Obsidian updates itself in place, so a
 user on 1.14.4 gets the stock result today.
 
