@@ -165,6 +165,13 @@ export const Keymap = {
   },
 };
 
+/** The host OS as the browser names it: Chromium's client hints where they exist, the legacy
+ * app version string elsewhere. */
+function hostOs(): string {
+  const nav = navigator as Navigator & { userAgentData?: { platform: string } };
+  return nav.userAgentData?.platform ?? nav.appVersion;
+}
+
 export const Platform = {
   isMobile: false,
   isDesktop: true,
@@ -174,8 +181,8 @@ export const Platform = {
   isAndroidApp: false,
   isPhone: false,
   isTablet: false,
-  isMacOS: navigator.platform.startsWith('Mac'),
-  isWin: navigator.platform.startsWith('Win'),
+  isMacOS: /mac/i.test(hostOs()),
+  isWin: /win/i.test(hostOs()),
   isLinux: false,
   isSafari: false,
 };
@@ -218,7 +225,7 @@ export function renderInlineMarkdown(source: string): string {
 export const MarkdownRenderer = {
   render(_app: unknown, source: string, el: HTMLElement, _path: string, _component: unknown): Promise<void> {
     const p = document.createElement('p');
-    p.innerHTML = renderInlineMarkdown(source);
+    p.append(...new DOMParser().parseFromString(renderInlineMarkdown(source), 'text/html').body.childNodes);
     el.appendChild(p);
     return Promise.resolve();
   },
@@ -373,13 +380,13 @@ function installDomHelpers(): void {
     return getComputedStyle(this).getPropertyValue(prop);
   });
   define(E, 'show', function (this: HTMLElement) {
-    this.style.display = '';
+    Object.assign(this.style, { display: '' });
   });
   define(E, 'hide', function (this: HTMLElement) {
-    this.style.display = 'none';
+    Object.assign(this.style, { display: 'none' });
   });
   define(E, 'toggle', function (this: HTMLElement, show: boolean) {
-    this.style.display = show ? '' : 'none';
+    Object.assign(this.style, { display: show ? '' : 'none' });
   });
   define(E, 'isShown', function (this: HTMLElement) {
     return this.style.display !== 'none';
