@@ -93,7 +93,7 @@ cloud session is in the research note's last section.
   clipboard column otherwise ends in a newline, which pushes the item's text onto a line of its own
   (round 4 of the review). Negative control: each gives `- - a` (or its like) on 1.13.7 with the
   handler unregistered.
-- [ ] 2.3 In `62-outline-edit-enforcement`, add the pastes a case file cannot hold:
+- [x] 2.3 In `62-outline-edit-enforcement`, add the pastes a case file cannot hold:
   - an HTML clipboard (a list `a` with a nested `b`, written with `ClipboardItem`) into an empty item
     two levels deep: alone, with an `<img>` from a web address in the HTML, with a `data:` image over
     1000 characters in it, and beside an `image/png`;
@@ -186,7 +186,7 @@ cloud session is in the research note's last section.
 
 ## 3. The pin and the record
 
-- [ ] 3.1 Remove the CI pin #359 added: delete `env.obsidian-version` and its comment from
+- [x] 3.1 Remove the CI pin #359 added: delete `env.obsidian-version` and its comment from
   `.github/workflows/ci.yml`, and restore the header comment, the `workflow_dispatch` input's
   description and the `inputs.obsidian-version || 'latest'` expressions of both e2e jobs. Verify that
   the PR's required `clipboard` jobs then run on the newest build and pass.
