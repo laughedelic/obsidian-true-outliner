@@ -110,8 +110,7 @@ export function onTestFailure(label: string) {
 /**
  * The per-case hooks both configs share: the ambient monitors around each body (see
  * `./monitors.ts`), the failure screenshot and drawing after it, and, after a case that passed,
- * the renderer's
- * memory released before the next case.
+ * the renderer's memory released before the next case.
  *
  * `beforeTest` runs after the spec's own `beforeEach`, so what a case arranges there is not read
  * as something the monitors saw; `afterTest` runs before its `afterEach`.
