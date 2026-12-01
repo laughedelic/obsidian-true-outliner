@@ -10,6 +10,7 @@ import { Key } from 'webdriverio';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
 import { exempt, expectNotices } from './monitors.js';
+import { releaseRendererMemory } from './renderer-memory.js';
 
 export const PLUGIN_ID = 'true-outliner';
 
@@ -46,6 +47,7 @@ export const waitBudget = (base: number): number =>
 export async function openNote(notePath: string): Promise<void> {
   await armNoticeRecorder();
   await obsidianPage.openFile(notePath);
+  await releaseRendererMemory();
 }
 
 /** Create (or overwrite) a note and open it. */

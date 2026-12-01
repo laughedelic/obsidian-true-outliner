@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { browser } from '@wdio/globals';
+import { releaseRendererMemory } from './renderer-memory.js';
 import { TARGET_RECORD_FILE } from './target-record.mjs';
 import { collectKnownFailing, KNOWN_FAILING_RECORD_DIR } from './known-failing.js';
 import type { KnownFailingEntry } from '../scripts/known-failing.ts';
@@ -104,28 +105,6 @@ export function onTestFailure(label: string) {
     await screenshot(test, context, result);
     await draw(test, context, result);
   };
-}
-
-/**
- * Hands the renderer's freed memory back after a case.
- *
- * The earliest installer's Chromium (Electron 28) keeps what a navigation releases and returns
- * it only under memory pressure, which a Linux runner never signals before the kernel steps in.
- * Leaving a note whose footer is painted at full height (hundreds of rows) retains about 2 GB
- * each time, so one worker climbs case by case until the runner is lost (#ISSUE).
- * `webFrame.clearCache()` is the purge that pressure would have triggered. Newer installers
- * return the memory unprompted, and there it costs nothing.
- */
-async function releaseRendererMemory(): Promise<void> {
-  try {
-    await browser.execute(() => {
-      const req = (window as unknown as { require?: (m: string) => unknown }).require;
-      const electron = req?.('electron') as { webFrame?: { clearCache(): void } } | undefined;
-      electron?.webFrame?.clearCache();
-    });
-  } catch {
-    // A session that has already gone has nothing to release.
-  }
 }
 
 /**
