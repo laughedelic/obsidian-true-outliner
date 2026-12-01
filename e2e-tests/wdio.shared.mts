@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { browser } from '@wdio/globals';
+import { releaseRendererMemory } from './renderer-memory.js';
 import { TARGET_RECORD_FILE } from './target-record.mjs';
 import { collectKnownFailing, KNOWN_FAILING_RECORD_DIR } from './known-failing.js';
 import type { KnownFailingEntry } from '../scripts/known-failing.ts';
@@ -108,7 +109,8 @@ export function onTestFailure(label: string) {
 
 /**
  * The per-case hooks both configs share: the ambient monitors around each body (see
- * `./monitors.ts`), and the failure screenshot and drawing after it.
+ * `./monitors.ts`), the failure screenshot and drawing after it, and, after a case that passed,
+ * the renderer's memory released before the next case.
  *
  * `beforeTest` runs after the spec's own `beforeEach`, so what a case arranges there is not read
  * as something the monitors saw; `afterTest` runs before its `afterEach`.
@@ -126,6 +128,9 @@ export function caseHooks(label: string) {
     ): Promise<void> {
       await onFailure(test, context, result);
       await afterCase(test, result.passed);
+      // Not after a failure: a timed-out case's hook can arrive once the next case has begun, and
+      // the purge would land in that case's body. The next `openNote` releases it instead.
+      if (result.passed) await releaseRendererMemory();
     },
   };
 }
