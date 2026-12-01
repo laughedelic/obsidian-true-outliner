@@ -2,7 +2,7 @@
 
 ## 1. Take the structural paste
 
-- [ ] 1.1 Write the clipboard-text choice in `src/paste-text.ts` as a pure function of the
+- [x] 1.1 Write the clipboard-text choice in `src/paste-text.ts` as a pure function of the
   clipboard's entries and file count, with the HTML inspection (sanitized, serialized, a lone image
   or not) and the converter passed in as functions of strings; the handler passes Obsidian's. It
   returns the text and its source: the plain text, Markdown, or converted HTML. Unit-test it in
@@ -26,7 +26,7 @@
   gives nothing whenever files are present fails the HTML-beside-a-file and the two
   plain-beside-a-file rows; one that gives any plain text beside files fails the paragraphs row
   (round 4 of the review); one that names every source plain fails the source rows.
-- [ ] 1.2 Write the decision whether to take a paste as a structural one as a pure function of the
+- [x] 1.2 Write the decision whether to take a paste as a structural one as a pure function of the
   editor state and the text, and unit-test it: taken for each payload of the note's
   version-independent table (case 1's, the sibling and the deep payload, the task and numbered
   destinations, a non-empty item's start, a first-line task, the HTML list's Markdown); not taken for
@@ -34,7 +34,7 @@
   read-only state, or outline mode off. Negative control: a decision that takes every text paste
   fails the not-taken cases; one that ignores the read-only state fails its row (round 4 of the
   review).
-- [ ] 1.3 Write the marker rule, the distribution across ranges and the link test in
+- [x] 1.3 Write the marker rule, the distribution across ranges and the link test in
   `src/paste-text.ts` as pure functions: from the line's text before the range and the range's text,
   where to start and what to write; the text each of several ranges receives, by source; and the
   URL each range receives where Obsidian's paste writes a text as links over the selection. Unit-test them on the rows of
@@ -53,7 +53,7 @@
   row; one that ignores the pasted box fails the pasted-task row; a distribution that splits every
   source fails the Markdown and HTML rows; a link test that ignores empty ranges fails the caret
   row.
-- [ ] 1.4 Register the CodeMirror `paste` handler at default precedence with the enforcement's
+- [x] 1.4 Register the CodeMirror `paste` handler at default precedence with the enforcement's
   extensions in `transaction-filter.ts`, with Obsidian's `sanitizeHTMLToDom` and `htmlToMarkdown`
   behind the inspection and the converter. A read-only editor returns false, whatever the paste. Where the link test
   gives URLs, converted HTML dispatches the links (the selected text linked to its URL, the URL at an
