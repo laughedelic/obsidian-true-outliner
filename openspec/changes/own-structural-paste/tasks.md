@@ -105,7 +105,9 @@ cloud session is in the research note's last section.
   - a plain structural text beside an `image/png`, taken: `b` under `a` and no file, on every build;
     and a plain paragraph beside it, left to Obsidian: the file inserted, as with outline mode off;
   - a paste on a gap line after a linewise copy (two carets with empty selections, ⌘C), which lands
-    at the caret, inside the node above;
+    at the caret, inside the node above. Not committed: on a gap line holding a tab or two spaces,
+    caret past column 0, the result was the same with the handler and without it on 1.13.7, so the
+    row had no negative control; the shape where the two differ is unmeasured;
   - case 1's paste and `- a` on an empty item with "Smart lists" off, through
     `app.vault.setConfig('smartIndentList', false)` in the test only, restored afterwards: the
     tree of case 1, and `- a`;
