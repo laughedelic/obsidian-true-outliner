@@ -109,7 +109,8 @@ export function onTestFailure(label: string) {
 
 /**
  * The per-case hooks both configs share: the ambient monitors around each body (see
- * `./monitors.ts`), the failure screenshot and drawing after it, and the renderer's
+ * `./monitors.ts`), the failure screenshot and drawing after it, and, after a case that passed,
+ * the renderer's
  * memory released before the next case.
  *
  * `beforeTest` runs after the spec's own `beforeEach`, so what a case arranges there is not read
@@ -128,7 +129,9 @@ export function caseHooks(label: string) {
     ): Promise<void> {
       await onFailure(test, context, result);
       await afterCase(test, result.passed);
-      await releaseRendererMemory();
+      // Not after a failure: a timed-out case's hook can arrive once the next case has begun, and
+      // the purge would land in that case's body. The next `openNote` releases it instead.
+      if (result.passed) await releaseRendererMemory();
     },
   };
 }
