@@ -9,6 +9,7 @@ True Outliner runs on Obsidian for iOS and Android with the same features as on 
 	- The command palette works as usual.
 - **Narrower steps by default.** With **Outline width** on *Auto*, one level steps by the Compact width on a phone or tablet, where every bit of horizontal space matters, and by the Roomy width on a desktop. Pick a fixed width to use the same step everywhere.
 - **Tap a marker to zoom.** Tapping a heading's or paragraph's marker, or a list item's bullet, zooms into that node, the same as a click on the desktop.
+- **No dragging by touch.** A finger on a mark zooms or scrolls and never picks the node up; [drag and drop](./structural-editing#drag-and-drop) needs a mouse, trackpad or pen. On a phone the marks sit too close together to land a finger on one, and the finger hides the place it aims at.
 - **The backlinks footer adapts.** Its header shrinks to *Backlinks* with the two counts, and the filter row wraps, when the footer is narrow.
 - **Structural keys need a keyboard that has them.**
 	- Tab, Shift+Tab, Shift+Enter and Mod+Shift+Arrow are available with an external keyboard.

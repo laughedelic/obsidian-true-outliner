@@ -54,7 +54,7 @@ The comparison is not the plugin against Roam; it is Obsidian with the plugin ag
 The cost of that position is real, and the pages below name it where it applies:
 
 - Node identity is positional, so block references and mirrors are Obsidian's `^id` links rather than a first-class node feature.
-- Drag and drop is not built yet.
+- Drag and drop is for a mouse or pen; on a phone a touch on a mark zooms instead.
 - The tree is the one markdown can express, which rules out a few arrangements a database would allow.
 
 ## At a glance

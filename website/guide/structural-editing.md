@@ -69,6 +69,29 @@ Three kinds of swap are refused.
 
 These two commands ship with default hotkeys, matching the Outliner plugin and Logseq. Rebind or remove them under Settings → Hotkeys.
 
+## Drag and drop
+
+A node can be picked up by its mark and dropped anywhere the outline can hold it.
+
+- **Press a mark and move.** The mark is the gutter icon of a heading or paragraph, a list item's bullet or number, or a task's checkbox.
+	- The pointer turns into a grab cursor over a mark that can be dragged.
+	- A press that does not move is still the click it always was: a marker zooms, a checkbox toggles.
+	- A press with a modifier key held is left alone.
+- **What travels is the selection.** Pressing a mark inside a [block selection](./selection-and-caret) drags everything the selection covers. Pressing any other mark drags that node, subtree included, and selects it first, so what is in flight is always what is drawn as selected.
+- **Up and down picks the place, left and right picks the depth.** Between two nodes the pointer's horizontal position chooses how deep the run lands, from a sibling of the node below up to a child of the deepest node above that can hold one.
+	- Only places markdown can express are offered. The pointer simply names no destination where the drop has nowhere legal to go.
+	- A heading can also be dropped shallower, to close the section it lands in and stand beside its parent.
+- **The preview is the result.** A line marks the landing place, starting at the column the run will sit at, with the mark it will have there and, for more than one node, how many are in flight.
+	- A heading dropped into a list shows the bullet it will become.
+	- Where a dropped heading takes the following siblings into its new section, those rows are drawn where they will end up.
+	- The note does not change until the release.
+- **A drop is one structural operation.** It is one undo step, the moved run is re-encoded for its destination the way [indent and outdent](#indent-and-outdent) re-encode, folds travel with their nodes, and the moved run stays selected.
+- **Changing one's mind is free.** Escape, or a release where no destination is shown, cancels: the note is untouched and nothing goes on the undo stack. Dropping a run back on its own place does the same.
+- **Long notes scroll.** Holding the pointer near the top or bottom edge scrolls the note while dragging.
+- **Folds and zoom are respected.** A drop on a folded node lands as its last child and unfolds it, and inside a [zoom](./zoom) only places within the zoomed view are offered.
+
+Dragging works with a mouse, a trackpad or a pen. On a phone or tablet a touch on a mark is still the tap that zooms; see [Mobile](./mobile).
+
 ## Enter
 
 Enter splits the node at the caret. Where the two halves land depends on where the caret is.

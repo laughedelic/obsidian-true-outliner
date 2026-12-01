@@ -78,9 +78,10 @@ These settings size the grid, choose which guides and markers are drawn, and hig
 | **Hide the outermost guide under a single root** | on / off | off |
 | **Guide line strength** | Subtle · Normal · Strong | Subtle |
 | **Debug: block marker visibility (experiment 5a)** | All eligible kinds · Only nodes that have children · Only headings and paragraphs | All eligible kinds |
-| **Highlight guides at the cursor's position** | No highlight · Whole guide of every ancestor · Only the part leading down to the cursor | Whole guide of every ancestor |
 | **Heading marker glyph** | H · # | H |
 | **Heading level in the marker** | Beside the glyph · As a subscript · Not shown | Beside the glyph |
+| **Hide the blank lines between nodes** <Badge type="warning" text="Experimental" /> | on / off | off |
+| **Highlight guides at the cursor's position** | No highlight · Whole guide of every ancestor · Only the part leading down to the cursor | Whole guide of every ancestor |
 | **Highlight markers at the cursor's position** | No highlight · The current node only · The current node and all its ancestors | The current node only |
 
 What each one does:
@@ -98,6 +99,10 @@ What each one does:
 	- It never affects a list item's bullet or number.
 	- Gutter space is reserved either way, so text never shifts.
 	- It takes effect on the next edit or note switch.
+- **Hide the blank lines between nodes** collapses the empty rows markdown leaves between paragraphs and loose list items, so the outline steps one node at a time.
+	- The blank lines stay in the file, and the note is byte-identical whichever way this is set.
+	- The row a fresh Enter leaves the caret on stays visible.
+	- A run of several blank lines looks the same as one, the reading view may still space a loose list differently, and on a long note the scrollbar settles as the note scrolls.
 - **Highlight guides** and **Highlight markers at the cursor's position** are the two position indicators described under [Appearance](../guide/appearance#where-the-caret-is).
 
 ## Debugging

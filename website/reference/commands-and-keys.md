@@ -60,6 +60,7 @@ What a click does depends on which part of the outline it lands on.
 | Gesture | Action |
 | --- | --- |
 | **Click a marker** (gutter icon, bullet or number) | Zoom into that node |
+| **Drag a marker**, bullet, number or checkbox | Move that node, or everything a block selection covers, to the place the preview shows; Escape cancels. Mouse, trackpad and pen only |
 | **Click the fold chevron** on a marker | Fold or unfold that node |
 | **Click a guide line** | Fold every child under it that has children, or unfold them all if every one is folded |
 | **Click a breadcrumb** in the zoom trail | Zoom to that ancestor; the note's name zooms out fully |

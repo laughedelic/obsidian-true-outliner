@@ -60,8 +60,6 @@ We take what people's hands already know, and the mechanisms that were proven to
 Anything that needs markers in the note or an editor of its own:
 
 - Mirrors implemented through IDs written into notes.
-- Drag and drop, for now.
-	- It is on the roadmap, without file-side markers.
 - A separate editor view.
 
 ## Head to head
@@ -76,7 +74,7 @@ Anything that needs markers in the note or an editor of its own:
 | Fold | Obsidian's, per device | – | Obsidian's | its own | any node, remembered per note |
 | Backlinks with structure | – | – | – | – | ✓ |
 | Writes into the file | nothing | nothing | `^id` markers | `^id` markers | nothing |
-| Drag and drop | ✓ | – | ✓ | ✓ | not yet |
+| Drag and drop | ✓ | – | ✓ | ✓ | ✓, with a preview of the result |
 | Maintained | June 2026 | 2023 | Dec 2025 | 2026 | 2026 |
 
 ## Using both

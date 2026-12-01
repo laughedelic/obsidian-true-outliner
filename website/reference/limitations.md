@@ -6,7 +6,6 @@ An honest list of what does not work yet, what works differently from a dedicate
 
 Features an outliner is expected to have, and ours does not have yet.
 
-- **Drag and drop** of nodes with depth indicators.
 - **Block references and mirrors.** Obsidian's native `[[note#^id]]` links keep working as usual, and the footer lists them.
 - **Search results with outline context.**
 - **Editable backlinks.** The footer is read-only, and editing happens at the source, one click away.
@@ -35,6 +34,8 @@ These are choices or constraints rather than gaps, and each behaves differently 
 	- Tab and Shift+Tab use the setting.
 - **Hiding Obsidian's own backlinks section** also hides unlinked mentions, which the footer does not show.
 	- Turning that setting off brings them back.
+- **Dragging is for a mouse, trackpad or pen.** A touch on a mark zooms, as it always has, and never picks the node up.
+	- On a phone the marks sit too close together for a finger, which also hides the place it aims at; touch dragging waits for an interface of its own.
 - **Inside a table cell's editor** nothing of the outline applies.
 
 ## Rough edges

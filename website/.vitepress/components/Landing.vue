@@ -175,7 +175,8 @@ const ourFile = `# Kitchen renovation
             <tr><td>Subtree moves, wherever the caret is</td><td>✓</td><td>partial</td><td>✓</td><td>✓</td></tr>
             <tr><td>Selection snaps to nodes</td><td>✓</td><td>–</td><td>✓</td><td>✓</td></tr>
             <tr><td>Zoom, fold, backlinks with structure</td><td>✓</td><td>zoom via a second plugin</td><td>✓</td><td>✓</td></tr>
-            <tr><td>Drag and drop, block references</td><td>not yet</td><td>drag and drop</td><td>✓</td><td>✓</td></tr>
+            <tr><td>Drag and drop</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td>Block references and mirrors</td><td>via <code>^id</code> links</td><td>via <code>^id</code> links</td><td>✓</td><td>✓</td></tr>
             <tr><td>Works with every other Obsidian plugin</td><td>✓</td><td>✓</td><td>–</td><td>–</td></tr>
           </tbody>
         </table>
