@@ -122,7 +122,7 @@ export function openCorrectionMenu(
     );
   }
   if ('clientX' in at) {
-    if (isTouchRelease(at)) swallowTapClick(view);
+    if (isTouchRelease(at)) swallowTapClick(view, at);
     menu.showAtMouseEvent(at);
   } else {
     menu.showAtPosition(at);
@@ -131,6 +131,10 @@ export function openCorrectionMenu(
 
 /** How long a tap's trailing `click` may take to arrive after its release. */
 const TAP_CLICK_WINDOW_MS = 300;
+
+/** How far from the release a tap's trailing events may land and still be its
+ * own: they carry the tap's point, and a press elsewhere is a new one. */
+const TAP_CLICK_SLOP_PX = 10;
 
 function isTouchRelease(event: MouseEvent): boolean {
   return 'pointerType' in event && (event as PointerEvent).pointerType !== 'mouse';
@@ -145,12 +149,16 @@ function isTouchRelease(event: MouseEvent): boolean {
  *
  * In the capture phase on the window, ahead of the backdrop and of the menu's
  * own click-outside listener. A touch whose `touchstart` was refused sends no
- * click at all, so the listener also goes once the window has passed.
+ * click at all, so the listener also goes once the window has passed, and it
+ * takes only events at the tap's own point: a quick press on a menu row is the
+ * reader's, not the tap's.
  */
-function swallowTapClick(view: EditorView): void {
+function swallowTapClick(view: EditorView, tap: MouseEvent): void {
   const win = view.dom.ownerDocument.defaultView;
   if (!win) return;
   const take = (event: Event) => {
+    const { clientX, clientY } = event as MouseEvent;
+    if (Math.hypot(clientX - tap.clientX, clientY - tap.clientY) > TAP_CLICK_SLOP_PX) return;
     event.preventDefault();
     event.stopPropagation();
     if (event.type === 'click') stop();
