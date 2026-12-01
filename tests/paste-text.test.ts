@@ -152,6 +152,7 @@ describe('linkPerRange', () => {
     ['a URL at a caret alone', [caret], 'https://example.com'],
     ['a selection across lines', [{ empty: false, oneLine: false }], 'https://example.com'],
     ['a text with a space', [word], 'see https://example.com'],
+    ['a URL the parser accepts with a space in it', [word], 'https://example.com/a b'],
     ['two URL lines over one selection', [word], 'https://a.example\nhttps://b.example'],
   ])('leaves %s', (_name, ranges, text) => {
     expect(linkPerRange(ranges, text)).toBeUndefined();
