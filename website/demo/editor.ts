@@ -35,7 +35,7 @@ import { zoomScope } from '../../src/plugin/zoom-scope';
 import { parsedDoc } from '../../src/plugin/parsed-doc';
 import { resolveZoom } from '../../src/zoom';
 import { applyAppearance, type AppearanceSource } from '../../src/plugin/appearance';
-import { demoFileInfo, editorInfoField, makeFileInfo } from './obsidian-shim';
+import { Platform, demoFileInfo, editorInfoField, makeFileInfo } from './obsidian-shim';
 import { livePreviewExtension } from './live-preview';
 
 export type DemoSettings = DecorationSource & ZoomTrailSource & AppearanceSource;
@@ -270,7 +270,7 @@ function posOf(view: EditorView, line: number, ch: number): number {
 /** Sends a key the way the keyboard would: a `keydown` on the content DOM,
  * which is where CodeMirror's keymaps listen. */
 export function sendKey(view: EditorView, step: { key: string; mod?: boolean; shift?: boolean; alt?: boolean }): boolean {
-  const isMac = navigator.platform.startsWith('Mac');
+  const isMac = Platform.isMacOS;
   const event = new KeyboardEvent('keydown', {
     key: step.key,
     code: KEY_CODES[step.key] ?? (step.key.length === 1 ? `Key${step.key.toUpperCase()}` : step.key),
