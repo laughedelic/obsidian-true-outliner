@@ -24,7 +24,7 @@ tool added to the repository script reaches the cloud without touching the dialo
 apt-get update || true
 apt-get install -y --no-install-recommends gh || true
 
-# OpenSpec needs Node 20.19+; sessions default to Node 22 on PATH.
+# OpenSpec needs Node 22.12+ from npm; sessions default to Node 22 on PATH.
 npm install -g @fission-ai/openspec || true
 
 # e2e: Obsidian is an Electron app, so it needs an X server and Chromium's shared

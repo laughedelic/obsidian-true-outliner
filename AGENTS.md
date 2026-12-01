@@ -257,8 +257,10 @@ on, what to ignore, and what never to do unasked. A session arms no check-ins of
 two. The one exception is `.github/skills/code-review/`, a file of its own: it points Copilot's
 code review at the `independent-review` checks, and under `.claude/skills/` it would take the name
 of Claude Code's built-in `code-review`; so `independent-review` itself is linked from
-`.claude/skills/` only. Regenerate the OpenSpec skills with `openspec update`, which rewrites its own tree and leaves
-the symlinks alone, rather than editing one by hand.
+`.claude/skills/` only. Regenerate the OpenSpec skills with `openspec update`, rather than editing one by hand: it
+rewrites its own skills under `.agents/skills/` and links each into `.claude/skills/`, and a skill it adds needs its
+`.github/skills/` link made by hand. `skillsScope: project` in `openspec/config.yaml` keeps them in the repository, and
+the CLI an agent session needs is no older than the one `.github/workflows/landed.yml` pins.
 
 `scripts/agent-setup.sh` is the one list of what an agent session needs — the project's
 dependencies, the OpenSpec CLI and the GitHub CLI. The `SessionStart`

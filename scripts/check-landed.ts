@@ -130,10 +130,16 @@ for (const f of added) {
   }
 }
 
+// OpenSpec warns on a requirement past 500 characters, and `--strict` fails on
+// any warning. Our requirements carry their reasoning inline and run past that
+// limit, so that one warning is the only one a spec may keep.
+const tolerated = (issue: Validated['issues'][number]): boolean =>
+  issue.level === 'INFO' || (issue.level === 'WARNING' && issue.message.includes('Requirement text is very long'));
+
 // A sync writes the main specs, so they are checked as they will merge.
 for (const item of openspec<{ items: Validated[] }>('validate', '--specs', '--strict').items) {
   if (!item.valid) {
-    for (const issue of item.issues.filter((i) => i.level !== 'INFO')) {
+    for (const issue of item.issues.filter((i) => !tolerated(i))) {
       problems.push(`openspec/specs/${item.id}: ${issue.path}: ${issue.message}`);
     }
   }
