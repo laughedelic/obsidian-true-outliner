@@ -32,6 +32,8 @@ const LABELS: Record<string, string> = {
   9: 'folding',
   // Its own group: the longest spec in the suite, and its own feature.
   55: 'position-indicators',
+  // Its own group: the paste differential's 128 sweeps outlast the rest of `selection` together.
+  69: 'paste-differential',
   // Its own group, for a different reason than 55's: this spec asserts a
   // decoration that persists at a fixed SCREEN POSITION after a real pointer
   // move — `guideColumnPoint`/`clickAtPoint` drive an actual OS-level cursor,

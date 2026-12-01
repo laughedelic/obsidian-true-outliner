@@ -689,9 +689,46 @@ the transaction alone.
 
 ## Where the pin stands
 
-The pin the issue's last step removes is #359's, on `main` since `4f06fe3`:
+The pin the issue's last step removes was #359's, on `main` since `4f06fe3`:
 `env.obsidian-version: "1.13.7"` in `.github/workflows/ci.yml`, with a comment naming #372, read by
-both e2e jobs in place of `latest`.
+both e2e jobs in place of `latest`. The change removes it, so the required suites run on the newest
+build again.
+
+## The built change
+
+Measured on 1.13.7, 1.14.4 and 1.15.1 (installer 1.5.8), desktop and mobile emulation, with the
+change built, in narrow mode:
+
+- the three cases of #372 pass on every build and platform; with the handler unregistered they
+  fail on 1.14.4 and 1.15.1 and pass on 1.13.7;
+- the nine drawn cases under `e2e-tests/cases/node-edit-enforcement/paste-*.case` record the same
+  result on all six runs; with the handler unregistered the seven marker cases repeat the marker
+  on 1.13.7 and the two payload cases lose their depth on 1.14.4;
+- the eleven pastes in `62-outline-edit-enforcement` ("a structural paste is taken before
+  Obsidian's paste handling") pass on all six runs; with the handler unregistered six fail on each
+  of 1.13.7 and 1.14.4, without the read-only check the read-only one fails, and with the caret
+  placed from the string's length the CRLF one fails;
+- `69-paste-differential`'s 32 slices under the default settings pass on 1.14.4, about 5 s each;
+  with the structural dispatch's `userEvent` removed every structural paste is flagged, and with a
+  list beside files left to Obsidian away from a marker 30 pastes at the paragraph are.
+
+A paste on a gap line after a linewise copy, which the plan held to land at the caret, gave the
+same result with the handler and without it on a gap line holding a tab or two spaces, so it has no
+test; the shape where the two differ is unmeasured.
+
+
+CI ran the whole suite at this head on 1.13.7, 1.14.4 and 1.15.1, all on installer 1.5.8. The
+`clipboard` and `drawn-cases` groups passed on every build and platform: `clipboard` ran 77 and 76
+tests on desktop and 71 and 76 on mobile. `69-paste-differential` passed all 128 of its tests on
+every build; on 1.13.7 and 1.15.1 it took 9 min 49 s and 11 min 18 s on desktop and 8 min 18 s and 12 min 27 s on mobile,
+so it moved to a group of its own. Three failures came from elsewhere:
+
+- The `backlinks` footer specs 74 to 79 time out and the runner shuts down, on 1.15.1 on both
+  platforms, twice, and on 1.14.4 mobile; 1.14.4 desktop passed. `main` does the same at 1.15.1, and
+  the weekly run on installer 1.15.1 passes them.
+- On 1.15.1 mobile, the misplaced block-id correction menu fails. `main` fixes it in #397.
+- On 1.14.4 mobile, the classification timing budget in `60-transaction-classification` was missed
+  once, 10.5 ms against 8 ms.
 
 ## Running a 1.14.4 build in a cloud session
 
@@ -721,289 +758,8 @@ the target, to be removed first.
 
 ## The prototypes' source
 
-The second, in its eighth version (after rounds 1 to 5 of the review and the maintainer's choices
-of 2026-10-08 and 2026-12-01: the marker rule, a list beside a file taken as text wherever it lands,
-and every HTML paste taken as converted, its links included): `src/paste-text.ts`,
-
-```ts
-/**
- * The text Obsidian's paste takes from a clipboard, read in the order of its
- * `handleDataTransfer`, with the DOM work passed in so it runs without a DOM.
- */
-
-/** The comment Obsidian's copy puts at the head of the HTML it writes. */
-const OBSIDIAN_HTML = '<!-- obsidian -->';
-
-/** What the paste reads from a clipboard: a `DataTransfer` has both. */
-export interface ClipboardEntries {
-  getData(type: string): string;
-  readonly files: { readonly length: number };
-}
-
-/** Sanitized HTML, serialized, and whether it is a lone image. */
-export interface HtmlInspection {
-  readonly html: string;
-  readonly loneImage: boolean;
-}
-
-/** The text a paste in outline mode takes, and where it came from: Obsidian's paste sends
- * the plain text through CodeMirror's own paste, and inserts Markdown and converted HTML
- * with `replaceSelection`. */
-export interface PastedText {
-  readonly text: string;
-  readonly source: 'plain' | 'markdown' | 'html';
-  /** A plain text taken where Obsidian's paste would insert the clipboard's files. */
-  readonly besideFiles: boolean;
-}
-
-/** The text Obsidian's paste would insert from this clipboard, in the order of its
- * `handleDataTransfer`, with HTML converted whatever its setting says, or `undefined` where
- * its paste makes a URL or a link of the clipboard, or inserts its files. Where Obsidian's
- * paste would insert the files, a plain text that opens with a list item is returned instead:
- * the outline takes a list as text. The DOM work is passed in, so this runs without one. */
-export function pastedText(
-  data: ClipboardEntries,
-  inspect: (html: string) => HtmlInspection,
-  toMarkdown: (html: string) => string,
-): PastedText | undefined {
-  if (data.getData('obsidian/properties')) return undefined;
-  const html = data.getData('text/html');
-  const plain = data.getData('text/plain');
-  const markdown = data.getData('text/markdown');
-  if (html && html.includes(OBSIDIAN_HTML) && plain) {
-    // Obsidian's own copy: its plain text.
-  } else if (markdown) {
-    return { text: markdown, source: 'markdown', besideFiles: false };
-  } else if (html) {
-    const seen = inspect(html);
-    const converted = data.files.length > 0 && seen.loneImage ? '' : toMarkdown(seen.html);
-    if (converted) return { text: converted, source: 'html', besideFiles: false };
-  } else if (data.getData('text/uri-list')) {
-    const uri = data.getData('text/uri-list');
-    if (!plain) return undefined;
-    const same = uri.toLowerCase() === plain.toLowerCase() || decodeURIComponent(uri.toLowerCase()) === plain.toLowerCase();
-    if (!same) return undefined;
-  }
-  if (!plain || (data.files.length > 0 && !opensWithListItem(plain))) return undefined;
-  return { text: plain, source: 'plain', besideFiles: data.files.length > 0 };
-}
-
-/** A list line's prefix, as Obsidian's paste reads it: indentation and `>` quotes,
- * a bullet or number marker, then an optional task box. */
-const LIST_PREFIX = /^([>\s]*)(([*+-] |(\d+)([.)] ))(?:\[(.)\] )?)?/;
-
-/** Whether a text's first line is a list item, the text Obsidian's collapse rewrites. */
-function opensWithListItem(text: string): boolean {
-  return Boolean(LIST_PREFIX.exec(text.split(/\r\n?|\n/, 1)[0]!)?.[2]);
-}
-
-/** Where a list item pasted at an item's content start is written without its own
- * marker: from the start of the item's marker, the item's marker, the pasted task box
- * (or the item's), then the pasted text after its first line's prefix. `before` is the
- * line's text up to the insertion point. */
-export function withoutRepeatedMarker(before: string, text: string): { readonly from: number; readonly insert: string } | undefined {
-  const dest = LIST_PREFIX.exec(before);
-  if (!dest?.[2] || dest[0] !== before) return undefined;
-  const pasted = LIST_PREFIX.exec(text.split('\n', 1)[0]!);
-  if (!pasted?.[2]) return undefined;
-  const box = pasted[6] ?? dest[6];
-  return { from: dest[1]!.length, insert: dest[3]! + (box ? `[${box}] ` : '') + text.slice(pasted[0].length) };
-}
-
-/** The text each range of a paste receives. CodeMirror's own paste, which takes the plain
- * text, gives a line each when the lines match the ranges one for one; Obsidian's
- * `replaceSelection`, which takes Markdown and converted HTML, gives the whole text to each. */
-export function textPerRange(text: string, ranges: number, plain: boolean): readonly string[] {
-  const lines = text.split(/\r\n?|\n/);
-  return plain && ranges > 1 && lines.length === ranges ? lines : Array.from({ length: ranges }, () => text);
-}
-
-/** Whether Obsidian's paste reads a text as a URL: no space, and the URL parser takes it. */
-function isUrl(text: string): boolean {
-  if (!text || text.includes(' ')) return false;
-  try {
-    return Boolean(new URL(text));
-  } catch {
-    return false;
-  }
-}
-
-/** A selection range, as Obsidian's paste reads it before making links of a URL. */
-export interface RangeShape {
-  readonly empty: boolean;
-  readonly oneLine: boolean;
-}
-
-/** The URL each range receives where Obsidian's paste makes links of the text over the
- * selection, or `undefined` where it does not: a range is not empty, none spans lines, and the
- * text is a URL, or a URL a line with one line for each range. An empty range takes the URL
- * itself, any other a link over its text, as Obsidian's `tryPasteUrl` writes them. */
-export function linkPerRange(ranges: readonly RangeShape[], text: string): readonly string[] | undefined {
-  if (!ranges.some((r) => !r.empty) || !ranges.every((r) => r.empty || r.oneLine)) return undefined;
-  if (!text.includes('\n')) return isUrl(text) ? ranges.map(() => text) : undefined;
-  const lines = text.split('\n');
-  return lines.length === ranges.length && lines.every(isUrl) ? lines : undefined;
-}
-```
-
-`src/plugin/structural-paste.ts`,
-
-```ts
-import { EditorSelection } from '@codemirror/state';
-import { EditorView } from '@codemirror/view';
-import { htmlToMarkdown, sanitizeHTMLToDom } from 'obsidian';
-import { parse } from '../parse';
-import { isStructuralBlockSequence } from '../classify';
-import { isOutlineMode } from './outline-state';
-import { isNestedEditor } from './nested-editor';
-import { linkPerRange, pastedText, textPerRange, withoutRepeatedMarker, type HtmlInspection } from '../paste-text';
-
-function inspectHtml(html: string): HtmlInspection {
-  const holder = createDiv();
-  // eslint-disable-next-line no-restricted-syntax -- detached DOM: serialised here, as Obsidian's paste does, never mounted
-  holder.appendChild(sanitizeHTMLToDom(html));
-  const serialized = holder.innerHTML.trim();
-  return { html: serialized, loneImage: /^<img [^>]+>$/.test(serialized) };
-}
-
-/** Takes a structural paste in an outline-mode editor before Obsidian's own paste
- * hook can rewrite it, and inserts it over the selection as Obsidian's paste would;
- * writes a list item pasted at an item's content start without repeating the item's
- * marker; and inserts HTML, and the links Obsidian makes of it, converted whatever
- * Obsidian's setting says. The same on every build. */
-export const structuralPaste = EditorView.domEventHandlers({
-  paste(event, view) {
-    if (!isOutlineMode(view.state) || isNestedEditor(view) || view.state.readOnly || !event.clipboardData) return false;
-    const choice = pastedText(event.clipboardData, inspectHtml, htmlToMarkdown);
-    if (choice === undefined) return false;
-    const state = view.state;
-    const ranges = state.selection.ranges;
-    const shapes = ranges.map((r) => ({ empty: r.empty, oneLine: state.doc.lineAt(r.from).number === state.doc.lineAt(r.to).number }));
-    const links = linkPerRange(shapes, choice.text);
-    if (links !== undefined) {
-      // Obsidian's paste writes these links from the converted HTML only while its conversion is on.
-      if (choice.source !== 'html') return false;
-      const changes = ranges.map((r, i) => ({
-        from: r.from,
-        to: r.to,
-        insert: r.empty ? links[i]! : `[${state.sliceDoc(r.from, r.to)}](${links[i]!})`,
-      }));
-      view.dispatch({ changes, userEvent: 'input.paste' });
-      return true;
-    }
-    const plain = choice.source === 'plain';
-    const text = plain
-      ? state.facet(EditorView.clipboardInputFilter).reduce((t, filter) => filter(t, state), choice.text)
-      : choice.text;
-    if (ranges.length === 1 && isStructuralBlockSequence(parse(text).children)) {
-      view.dispatch(state.replaceSelection(text), { userEvent: 'input.paste', scrollIntoView: plain });
-      return true;
-    }
-    const pieces = textPerRange(text, ranges.length, plain);
-    let rewritten = false;
-    let i = 0;
-    const spec = state.changeByRange((range) => {
-      const piece = pieces[i++]!;
-      const line = state.doc.lineAt(range.from);
-      const marker = withoutRepeatedMarker(state.sliceDoc(line.from, range.from), piece);
-      if (marker) {
-        rewritten = true;
-        const from = line.from + marker.from;
-        return { changes: { from, to: range.to, insert: marker.insert }, range: EditorSelection.cursor(from + state.toText(marker.insert).length) };
-      }
-      return { changes: { from: range.from, to: range.to, insert: piece }, range: EditorSelection.cursor(range.from + state.toText(piece).length) };
-    });
-    if (!rewritten && choice.source !== 'html' && !choice.besideFiles) return false;
-    view.dispatch(spec, { userEvent: 'input.paste', scrollIntoView: plain });
-    return true;
-  },
-});
-```
-
-and in `src/plugin/transaction-filter.ts`:
-
-```diff
-+import { structuralPaste } from './structural-paste';
-@@
--  return [filter, vetoCue];
-+  return [filter, vetoCue, structuralPaste];
-```
-
-The first, `src/plugin/smart-list-paste.ts`:
-
-```ts
-import { Prec, type Text, type Transaction } from '@codemirror/state';
-import { EditorView } from '@codemirror/view';
-import type { UserChange } from './user-changes';
-
-/** Obsidian's own list-prefix pattern (`dR` in app.js): indentation and `>`
- * quotes, then a bullet or number marker, then an optional task box. */
-const PREFIX_RE = /^([>\s]*)(([*+-] |(\d+)([.)] ))(?:\[(.)\] )?)?/;
-
-interface Recorded {
-  readonly texts: readonly string[];
-}
-
-let lastPaste: Recorded | undefined;
-
-/** Records the clipboard's text on each paste event, before Obsidian's own paste
- * hook runs, and declines to handle it. */
-export const pasteRecorder = Prec.highest(
-  EditorView.domEventHandlers({
-    paste(event) {
-      const data = event.clipboardData;
-      lastPaste = data
-        ? { texts: [data.getData('text/markdown'), data.getData('text/plain')].filter((t) => t !== '') }
-        : undefined;
-      return false;
-    },
-  }),
-);
-
-/** The change Obsidian's smart-list paste replaced with a rewrite of the marker
- * (`tryCollapseListMarker`), read back as the plain paste at the content start
- * that it came from. */
-export function readCollapsedPaste(
-  tr: Transaction,
-  startDoc: Text,
-  changes: readonly UserChange[],
-): readonly UserChange[] {
-  if (!tr.isUserEvent('input.paste') || changes.length !== 1) return changes;
-  const ranges = tr.startState.selection.ranges;
-  if (ranges.length !== 1) return changes;
-  const sel = ranges[0]!;
-  const change = changes[0]!;
-  const line = startDoc.lineAt(sel.from);
-  const before = startDoc.sliceString(line.from, sel.from);
-  const d = PREFIX_RE.exec(before);
-  if (!d?.[2] || d[0] !== before) return changes;
-  const start = line.from + d[1]!.length;
-  for (const text of lastPaste?.texts ?? []) {
-    const f = PREFIX_RE.exec(text.split('\n', 1)[0]!);
-    if (!f?.[2]) continue;
-    const box = f[6] ?? d[6];
-    const insert = d[3]! + (box ? `[${box}] ` : '') + text.substring(f[0].length);
-    if (change.fromA === start && change.toA === sel.to && change.insert === insert) {
-      return [{ fromA: sel.from, toA: sel.to, insert: text }];
-    }
-  }
-  // No recorded text rebuilds it (a clipboard Obsidian converted from HTML): the
-  // inserted text already opens with the destination's marker, at depth 0.
-  if (change.fromA === start && change.toA === sel.to && change.insert.startsWith(d[3]!)) {
-    return [{ fromA: sel.from, toA: sel.to, insert: change.insert }];
-  }
-  return changes;
-}
-```
-
-`src/plugin/transaction-filter.ts`:
-
-```diff
-+import { pasteRecorder, readCollapsedPaste } from './smart-list-paste';
-@@
--    const changes = userChanges(tr.startState.doc, tr.changes);
-+    const changes = readCollapsedPaste(tr, tr.startState.doc, userChanges(tr.startState.doc, tr.changes));
-@@
--  return [filter, vetoCue];
-+  return [filter, vetoCue, pasteRecorder];
-```
+The second prototype, in its eighth version, is the change itself: `src/paste-text.ts` (the text
+choice, the take-or-leave decision, the marker rule, the distribution across ranges and the link
+test) and `src/plugin/structural-paste.ts` (the handler), registered in
+`src/plugin/transaction-filter.ts`. The first prototype's reading of the rewrite is described in
+"Reading the rewrite instead".

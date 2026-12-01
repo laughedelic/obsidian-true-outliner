@@ -157,7 +157,7 @@ cloud session is in the research note's last section.
   `Compartment` appended with `StateEffect.appendConfig`, and are reconfigured to nothing in an
   `afterEach`: `registerEditorExtension` has no public way back, and a spec that leaves either
   registered fails every paste after it in the same app (round 5 of the review).
-- [ ] 2.4 Add `e2e-tests/specs/69-paste-differential.e2e.ts` from the probe in
+- [x] 2.4 Add `e2e-tests/specs/69-paste-differential.e2e.ts` from the probe in
   `docs/research/prototypes/paste-differential/`: the same generated clipboards, a web link, Google
   Docs' wrapper, a table and a `StartFragment` copy among them, and two plain texts the probe lacks,
   a lone item ending in CRLF and a quoted list `> - a` / `> - b`, pasted as synthetic events into the
@@ -181,7 +181,9 @@ cloud session is in the research note's last section.
   the dispatch's `userEvent` removed from the handler, the spec fails and names the clipboards. The
   caret placed from the string's length is 2.3's CRLF control: the sweep's item destination ends the
   note, where the caret lands at the note's last line either way.
-- [ ] 2.5 Run the `clipboard` and `drawn-cases` groups on every build, desktop and mobile, one run at
+  The 128 `it`s took 8 to 12 minutes per platform in CI, longer than the rest of `selection`
+  together, so the spec has a group of its own, `paste-differential`.
+- [x] 2.5 Run the `clipboard` and `drawn-cases` groups on every build, desktop and mobile, one run at
   a time (the groups share the machine's clipboard), and quote the counts in the PR. Push the
   checkpoint and read CI's jobs, which run on the pinned build until 3.1.
 
@@ -191,8 +193,8 @@ cloud session is in the research note's last section.
   `.github/workflows/ci.yml`, and restore the header comment, the `workflow_dispatch` input's
   description and the `inputs.obsidian-version || 'latest'` expressions of both e2e jobs. Verify that
   the PR's required `clipboard` jobs then run on the newest build and pass.
-- [ ] 3.2 Update `docs/research/obsidian-smart-list-paste` with what group 2 measured on the built
+- [x] 3.2 Update `docs/research/obsidian-smart-list-paste` with what group 2 measured on the built
   change, replacing the prototypes' source with a pointer to the module.
-- [ ] 3.3 Run `openspec validate own-structural-paste --strict` with the CLI `Landed` installs
+- [x] 3.3 Run `openspec validate own-structural-paste --strict` with the CLI `Landed` installs
   (`@fission-ai/openspec@1.13.1`); 2.2's strict mode also flags requirement text over 500
   characters, which all three requirements are.
