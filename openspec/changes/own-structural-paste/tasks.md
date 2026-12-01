@@ -178,8 +178,9 @@ cloud session is in the research note's last section.
   the PR; it runs in the `selection` group its prefix falls in, needing no system clipboard, unless
   that time asks for a group of its own. Negative control: with the sanitizer, the filter rule, the
   file rule, the list test beside files, the marker rule, the HTML fallthrough, the link writer or
-  the dispatch's `userEvent` removed from the handler, or the caret placed from the string's length,
-  the spec fails and names the clipboards.
+  the dispatch's `userEvent` removed from the handler, the spec fails and names the clipboards. The
+  caret placed from the string's length is 2.3's CRLF control: the sweep's item destination ends the
+  note, where the caret lands at the note's last line either way.
 - [ ] 2.5 Run the `clipboard` and `drawn-cases` groups on every build, desktop and mobile, one run at
   a time (the groups share the machine's clipboard), and quote the counts in the PR. Push the
   checkpoint and read CI's jobs, which run on the pinned build until 3.1.
