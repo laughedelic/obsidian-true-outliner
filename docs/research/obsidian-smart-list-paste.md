@@ -1,6 +1,6 @@
 ---
 type: "research"
-description: "Why three paste cases fail on Obsidian 1.14.4 and pass on 1.13.7 (#372): with Smart lists on, 1.14.4's own paste hook (`tryCollapseListMarker`) turns a list pasted at a list item's content start into a replacement of the item's marker, which our classifier reads as an ordinary within-node edit and passes; the two transactions side by side, which pastes it reaches, and what it drops (the first pasted line's indentation); where Obsidian's paste handling starts and how it picks the text, the same code on both builds, and the CodeMirror handler order that lets a plugin take a paste after `editor-paste` and before Obsidian's hook; everything Smart lists reaches and what public API can and cannot do about it; the prototypes measured on both builds, desktop and mobile emulation, with what four review rounds found in the text choice, the settings and the destinations; the rule that writes a pasted list item without repeating its destination's marker; a differential check of over 1300 generated clipboards against Obsidian's own paste, at an empty note, an empty list item and two selections, under both paste settings and as a drop, which found the gaps the maintainer's decisions close (a list beside a file taken as text, every HTML paste taken as converted, its links included) and then none on either build; how a text drop and the mobile Paste command reach the editor; a structural paste over a selection that loses text on main (#378); how to run a 1.14.4 build in a cloud session when the harness's own download fails"
+description: "Why three paste cases fail on Obsidian 1.14.4 and pass on 1.13.7 (#372): with Smart lists on, 1.14.4's own paste hook (`tryCollapseListMarker`) turns a list pasted at a list item's content start into a replacement of the item's marker, which our classifier reads as an ordinary within-node edit and passes; the two transactions side by side, which pastes it reaches, and what it drops (the first pasted line's indentation); where Obsidian's paste handling starts and how it picks the text, the same code on both builds, and the CodeMirror handler order that lets a plugin take a paste after `editor-paste` and before Obsidian's hook; everything Smart lists reaches and what public API can and cannot do about it; the prototypes measured on both builds, desktop and mobile emulation, with what five review rounds found in the text choice, the settings and the destinations; the rule that writes a pasted list item without repeating its destination's marker; a differential check of 1344 generated clipboards against Obsidian's own paste, at an empty note, an empty list item and two selections, under both paste settings and as a drop, which found the gaps the maintainer's decisions close (a list beside a file taken as text, every HTML paste taken as converted, its links included) and then none on either build; how a text drop and the mobile Paste command reach the editor; a structural paste over a selection that loses text on main (#378); how to run a 1.14.4 build in a cloud session when the harness's own download fails"
 ---
 
 # Obsidian's smart-list paste: a marker rewrite our filter does not read as a paste
@@ -502,7 +502,8 @@ link whose text is its URL, Google Docs' wrapper, a table, a `StartFragment` cop
 leaves files out only for a plain text opening with a list item; and an analysis that reads "left to
 Obsidian" from the clipboard's entries and holds a URL over a selection to `tryPasteUrl`'s link.
 1260 clipboards, 5040 pastes at each of the three destinations, about 22 minutes a build with the
-seventh prototype. Both builds give every count below, and no outline-mode result differs between
+seventh prototype; the sixteenth HTML value below ran apart, and the probe as committed, which holds
+it, is the table under "Review round 5". Both builds give every count below, and no outline-mode result differs between
 them:
 
 | Verdict | Empty item | `x «see» y` | `- «beta»` |
@@ -518,13 +519,66 @@ them:
 
 Converted HTML links come out as `[x](https://example.com/x)`, never a bare URL, so no clipboard on
 those axes meets the link test with converted text. A sixteenth HTML clipboard, a URL as text
-(`<span>https://example.com/x</span>`), ran in a sweep of its own, 168 clipboards on each build: over
+(`<span>https://example.com/x</span>`), ran in a sweep of its own, 84 clipboards (336 pastes at each
+destination) on each build: over
 both selections it is linked under all four settings, `x [see](https://example.com/x) y`, where
 outline mode off with the conversion off pastes the plain text instead (`x - a⏎  - b⟦F⟧ y`); no
 paste against its rule, none differing between the builds. The probe now holds it among its axes.
 
 The structural pastes over `x «see» y` are taken with the oracle's text, and the enforcement then
 replaces the whole note with them, as it does without the handler (#378).
+
+## Review round 5
+
+The light review of 18acf0f ran the committed probe in full with the seventh prototype on both
+builds, 21 and 20 minutes, and its rows reproduce "The check after round 4" to the digit once the
+sixteenth HTML value is left out. The probe as committed, 1344 clipboards and 5376 pastes at each
+destination, the same on both builds:
+
+| Verdict | Empty item | `x «see» y` | `- «beta»` |
+| --- | --- | --- | --- |
+| Structural, taken, the text equal | 4172 | 4172 | 4172 |
+| The marker rule, as expected | 244 | — | 244 |
+| Other HTML, inserted as converted | 756 | 756 | 588 |
+| A URL over the selection, linked | — | 200 | 200 |
+| Left to Obsidian, the same as outline mode off | 172 | 216 | 140 |
+| Left to Obsidian, rewritten by the enforcement | 32 | 32 | 32 |
+| Against the rule it is held to, and builds that differ | 0 | 0 | 0 |
+
+Its drops on the empty item: 944 leave a repeated marker, 32 differ from outline mode off, 368 are
+the same with no repeated marker (#377 quotes the 840-clipboard sweep's 650, 32 and 158).
+
+It found:
+
+- the marker rule placed the caret from the string's length, where the transaction holds the text
+  after CodeMirror's line-break normalisation, so a CRLF counted twice. A lone `- a` ending in CRLF
+  pasted on an empty item at the document's end made the dispatch throw (`Selection points outside
+  of document`), and the paste fell through to Obsidian's `- - a` on both builds; in the middle of a
+  note the caret landed one character late. 1.14.4's collapse has the same arithmetic. Placing the
+  caret from `state.toText(insert).length` gave `- A` / `- a` on both builds for every case the
+  review measured; the eighth version does so;
+- a list beside a file was taken as text only where it was structural or the marker rule wrote it:
+  a lone `- a` beside an image at the end of a paragraph inserted the file, as with outline mode off.
+  The maintainer chose one rule (2026-12-01): a list beside files is inserted as text wherever it
+  lands. The eighth version takes it (`besideFiles`); unmeasured until the e2e rows of the change;
+- the read-only guard stood in the design and not in the delta, and a test that registers a
+  read-only extension or an input filter through `registerEditorExtension` cannot take it off
+  without private API. The delta now states the guard, and the tests append their extensions to
+  their own editor;
+- the marker rule's prefix includes `>`, so a quoted list `> - a` / `> - b` on an empty item gives
+  `- A` / `- a` / (blank) / `> - b` on both builds, the quote dropped from the first line only, as
+  1.14.4's collapse drops it; 1.13.7 gives `- A` / `- > - a` / `> - b`. The maintainer kept 1.14.4's
+  formula on every build (2026-12-01);
+- the check compares the text a taken paste dispatched and nothing else: with `userEvent:
+  'input.paste'` removed from the structural dispatch, #372 is back in the app and the analysis
+  reports no disagreement. It reaches no caret, no destination with several ranges and no
+  non-structural CRLF text. The e2e spec records the user event and the caret;
+- the figures quoted for the check were the committed probe's beside a table of an earlier sweep;
+  this section holds the committed probe's.
+
+Beyond the change: a plain text beside a different `text/uri-list` is written by Obsidian as a link
+whose text spans lines, and the enforcement then edits the link's text, on `main` as with the
+handler (#395).
 
 ## Reading the rewrite instead: the first prototype
 
@@ -622,9 +676,9 @@ the target, to be removed first.
 
 ## The prototypes' source
 
-The second, in its seventh version (after rounds 1 to 4 of the review and the maintainer's choices
-of 2026-10-08: the marker rule, a list beside a file taken as text, and every HTML paste taken as
-converted, its links included): `src/paste-text.ts`,
+The second, in its eighth version (after rounds 1 to 5 of the review and the maintainer's choices
+of 2026-10-08 and 2026-12-01: the marker rule, a list beside a file taken as text wherever it lands,
+and every HTML paste taken as converted, its links included): `src/paste-text.ts`,
 
 ```ts
 /**
@@ -653,6 +707,8 @@ export interface HtmlInspection {
 export interface PastedText {
   readonly text: string;
   readonly source: 'plain' | 'markdown' | 'html';
+  /** A plain text taken where Obsidian's paste would insert the clipboard's files. */
+  readonly besideFiles: boolean;
 }
 
 /** The text Obsidian's paste would insert from this clipboard, in the order of its
@@ -672,11 +728,11 @@ export function pastedText(
   if (html && html.includes(OBSIDIAN_HTML) && plain) {
     // Obsidian's own copy: its plain text.
   } else if (markdown) {
-    return { text: markdown, source: 'markdown' };
+    return { text: markdown, source: 'markdown', besideFiles: false };
   } else if (html) {
     const seen = inspect(html);
     const converted = data.files.length > 0 && seen.loneImage ? '' : toMarkdown(seen.html);
-    if (converted) return { text: converted, source: 'html' };
+    if (converted) return { text: converted, source: 'html', besideFiles: false };
   } else if (data.getData('text/uri-list')) {
     const uri = data.getData('text/uri-list');
     if (!plain) return undefined;
@@ -684,7 +740,7 @@ export function pastedText(
     if (!same) return undefined;
   }
   if (!plain || (data.files.length > 0 && !opensWithListItem(plain))) return undefined;
-  return { text: plain, source: 'plain' };
+  return { text: plain, source: 'plain', besideFiles: data.files.length > 0 };
 }
 
 /** A list line's prefix, as Obsidian's paste reads it: indentation and `>` quotes,
@@ -808,11 +864,11 @@ export const structuralPaste = EditorView.domEventHandlers({
       if (marker) {
         rewritten = true;
         const from = line.from + marker.from;
-        return { changes: { from, to: range.to, insert: marker.insert }, range: EditorSelection.cursor(from + marker.insert.length) };
+        return { changes: { from, to: range.to, insert: marker.insert }, range: EditorSelection.cursor(from + state.toText(marker.insert).length) };
       }
-      return { changes: { from: range.from, to: range.to, insert: piece }, range: EditorSelection.cursor(range.from + piece.length) };
+      return { changes: { from: range.from, to: range.to, insert: piece }, range: EditorSelection.cursor(range.from + state.toText(piece).length) };
     });
-    if (!rewritten && choice.source !== 'html') return false;
+    if (!rewritten && choice.source !== 'html' && !choice.besideFiles) return false;
     view.dispatch(spec, { userEvent: 'input.paste', scrollIntoView: plain });
     return true;
   },

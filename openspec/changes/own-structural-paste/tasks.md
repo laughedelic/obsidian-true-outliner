@@ -41,7 +41,9 @@
   the note's fourth-prototype table: an empty item, an empty task item, a pasted task, a pasted task
   on an empty task item (both boxes), a numbered item, a non-empty item's start, two ranges a line
   each, three ranges with a two-line text (the whole text in each); on two ranges with a two-line
-  Markdown or HTML text (the whole text in each); and on what they must leave: a range in the middle
+  Markdown or HTML text (the whole text in each); a lone item ending in a CRLF line break; a quoted
+  list `> - a` / `> - b` on an empty item, written `- a` / `> - b` (the `> ` dropped from the
+  first line only, the maintainer's decision of round 5); and on what they must leave: a range in the middle
   of an item's text, on a paragraph, a text with no list prefix, a quote's `> ` prefix with no
   marker. The link test: a URL over a selected word, `mailto:` over it, two URL lines over two
   selections, and a URL over a selection beside a caret (the URL itself at the caret) are links; a
@@ -53,12 +55,14 @@
   row.
 - [ ] 1.4 Register the CodeMirror `paste` handler at default precedence with the enforcement's
   extensions in `transaction-filter.ts`, with Obsidian's `sanitizeHTMLToDom` and `htmlToMarkdown`
-  behind the inspection and the converter. A read-only editor returns false. Where the link test
+  behind the inspection and the converter. A read-only editor returns false, whatever the paste. Where the link test
   gives URLs, converted HTML dispatches the links (the selected text linked to its URL, the URL at an
   empty range) and any other text returns false. Apply the state's `clipboardInputFilter`s to the
   plain text only. A structural paste over one range
-  dispatches `replaceSelection(text)`; otherwise, when the marker rule rewrites at least one range
-  or the text is converted HTML, it dispatches the ranges' changes. Every dispatch carries
+  dispatches `replaceSelection(text)`; otherwise, when the marker rule rewrites at least one range,
+  the text is converted HTML, or the text is a list the choice took in place of files, it
+  dispatches the ranges' changes, placing each caret from `state.toText(insert).length` so a CRLF
+  counts as one line break (round 5 of the review). Every dispatch carries
   `userEvent: 'input.paste'`, and `scrollIntoView` for the plain text only; it returns true, and
   false when none of these applies. Verify with `npm test`, `npm run lint` and `npm run typecheck`.
 
@@ -81,8 +85,8 @@ and `--mobile`. Setting up a 1.14.4 build in a cloud session is in the research 
   collapse (round 3 of the review), so it is not one of them. A structural paste on an empty task
   item is left out: it lands after the item on both builds, against that scenario, the defect #374.
   Add drawn cases for the marker rule beside them: a lone item on an empty item, on an empty task
-  item, a pasted task, a pasted task on an empty task item, a numbered item, and a non-empty item's
-  start, each recorded on both builds and platforms, with each clipboard ending in `∅`: a
+  item, a pasted task, a pasted task on an empty task item, a numbered item, a non-empty item's
+  start, and a quoted list `> - a` / `> - b` on an empty item, each recorded on both builds and platforms, with each clipboard ending in `∅`: a
   clipboard column otherwise ends in a newline, which pushes the item's text onto a line of its own
   (round 4 of the review). Negative control: each gives `- - a` (or its like) on 1.13.7 with the
   handler unregistered.
@@ -113,8 +117,14 @@ and `--mobile`. Setting up a 1.14.4 build in a cloud session is in the research 
     `x [see](https://example.com) y` on both builds, where outline mode off gives `x x y`;
   - a structural plain text and a two-paragraph one, each beside an `image/png`, on the empty item of
     `- A` / `- `: the list taken, no file; the paragraphs left to Obsidian, the file inserted;
-  - a structural paste into an editor made read-only by the test (`EditorState.readOnly` through
-    `registerEditorExtension`): nothing inserted, as with outline mode off;
+  - a structural paste, and a lone `- a`, into an editor made read-only by the test: nothing
+    inserted, as with outline mode off;
+  - `- a` beside an `image/png`, pasted at the end of the paragraph `x `: `x - a`, no file, on both
+    builds, where outline mode off inserts the file (the maintainer's decision of round 5);
+  - `- a` followed by a CRLF line break, through a synthetic `paste` event, on the empty item at the
+    end of `- A` / `- `: `- A` / `- a`, the caret after `a`; and at the content start of the last
+    item of `- A` / `- be`: `- A` / `- a` / `be`, the caret before `be` (measured in round 5, where
+    the string's length put it one later);
   - an `editor-paste` listener, registered by the test, that handles the paste: the note keeps only
     what the listener inserted;
   - two carets in two empty items with a two-line clipboard: `- a` and `- b` on both builds; two
@@ -132,25 +142,37 @@ and `--mobile`. Setting up a 1.14.4 build in a cloud session is in the research 
   conversion-off paragraph fails with the handler leaving HTML that is not structural; the URL over
   a selection fails with the handler leaving HTML links to Obsidian; the paragraphs beside a file
   fail with a choice that takes any plain text beside files; the read-only case fails without the
-  read-only check.
+  read-only check; the lone item beside a file at the paragraph fails with the handler leaving a
+  list beside files to Obsidian away from a marker; the CRLF cases fail with the caret placed from
+  the string's length.
+
+  The test's read-only state and its `clipboardInputFilter` go on the test's own editor only, as a
+  `Compartment` appended with `StateEffect.appendConfig`, and are reconfigured to nothing in an
+  `afterEach`: `registerEditorExtension` has no public way back, and a spec that leaves either
+  registered fails every paste after it in the same app (round 5 of the review).
 - [ ] 2.4 Add `e2e-tests/specs/69-paste-differential.e2e.ts` from the probe in
   `docs/research/prototypes/paste-differential/`: the same generated clipboards, a web link, Google
-  Docs' wrapper, a table and a `StartFragment` copy among them, pasted as synthetic events into the
+  Docs' wrapper, a table and a `StartFragment` copy among them, and two plain texts the probe lacks,
+  a lone item ending in CRLF and a quoted list `> - a` / `> - b`, pasted as synthetic events into the
   oracle's empty note, and with outline mode off and on onto the empty item of `- A` / `- `, over
   the word `see` selected in `x see y`, and over `beta` selected in `- beta`, under the four
   combinations of the two settings (set through `app.vault.setConfig` in the test only, restored
   afterwards). The analysis's rules become the assertions: a URL over a selection is linked, a
   structural oracle text is taken with the oracle's text, a list item at the marker is written by
-  the marker rule, other converted HTML is inserted as it is, a paste whose clipboard Obsidian links
-  or inserts as files is left to it, judged from the clipboard's entries rather than the text's shape
-  (round 4 of the review), and a taken paste gives the same result under every setting. The drop and
+  the marker rule, other converted HTML is inserted as it is, a list chosen in place of files is
+  inserted as text wherever it lands, a paste whose clipboard Obsidian links or inserts as files is
+  left to it, judged from the clipboard's entries rather than the text's shape
+  (round 4 of the review), and a taken paste gives the same result under every setting. The spec
+  also records each dispatch's `userEvent` and the caret it leaves: every paste the handler takes
+  carries `input.paste`, and the marker rule's caret sits after the text it wrote (round 5). The drop and
   the empty note stay in the probe. Split it into one `it` per settings combination and HTML value
   (84 clipboards each), each well inside mocha's 60 s, and wait for the editors' text to change, up
   to 1.5 s, rather than a fixed time (round 3). Measure its time on both platforms and quote it in
   the PR; it runs in the `selection` group its prefix falls in, needing no system clipboard, unless
   that time asks for a group of its own. Negative control: with the sanitizer, the filter rule, the
-  file rule, the list test beside files, the marker rule, the HTML fallthrough or the link writer
-  removed from the handler, the spec fails and names the clipboards.
+  file rule, the list test beside files, the marker rule, the HTML fallthrough, the link writer or
+  the dispatch's `userEvent` removed from the handler, or the caret placed from the string's length,
+  the spec fails and names the clipboards.
 - [ ] 2.5 Run the `clipboard` and `drawn-cases` groups on both builds, desktop and mobile, one run at
   a time (the groups share the machine's clipboard), and quote the counts in the PR. Push the
   checkpoint and read CI's jobs, which run on the pinned build until 3.1.
@@ -163,4 +185,6 @@ and `--mobile`. Setting up a 1.14.4 build in a cloud session is in the research 
   the PR's required `clipboard` jobs then run on the newest build and pass.
 - [ ] 3.2 Update `docs/research/obsidian-smart-list-paste` with what group 2 measured on the built
   change, replacing the prototypes' source with a pointer to the module.
-- [ ] 3.3 Run `openspec validate own-structural-paste --strict`.
+- [ ] 3.3 Run `openspec validate own-structural-paste --strict` with the CLI `Landed` installs
+  (`@fission-ai/openspec@1.13.1`); 2.2's strict mode also flags requirement text over 500
+  characters, which all three requirements are.

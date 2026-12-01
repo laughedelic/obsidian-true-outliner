@@ -25,8 +25,8 @@ converts HTML, links a URL over a selection, inserts files and, on 1.14.4, rewri
 
 **Non-Goals:**
 - Changing `classify`, the verdict layer or the rewrite.
-- Taking pastes the enforcement would pass anyway, other than the ones the marker rule rewrites
-  (proposal, Non-goals).
+- Taking pastes the enforcement would pass anyway, other than the ones the marker rule rewrites,
+  converted HTML, and a list chosen in place of files (proposal, Non-goals).
 
 ## Decisions
 
@@ -66,7 +66,9 @@ clipboard with a text chosen as below; text that is a structural block sequence 
 "Structural pastes splice at node boundaries" rewrites, so taking them changes which code builds the
 transaction and nothing about how it is judged. One range only, because the enforcement passes a
 paste over several ranges anyway. Beyond these, the handler takes a paste the marker rule rewrites,
-and every paste of converted HTML (below). Everything else returns false and continues as today.
+every paste of converted HTML, and a list chosen in place of files (below). A read-only editor is
+left alone whatever the paste, as the delta's first requirement states. Everything else returns
+false and continues as today.
 
 **The text Obsidian's paste would take**, in the order of its `handleDataTransfer`, identical on both
 builds (the note, "A version-independent entry point"):
@@ -86,11 +88,12 @@ builds (the note, "A version-independent entry point"):
    item. Obsidian's paste inserts the files there instead on 1.13.7; on 1.14.4 its collapse runs
    first, and it reaches exactly such a text, which at a list item's content start it inserts
    without its first line's indentation and without the file (round 2 of the review). The handler
-   takes the text when it is structural or when the marker rule below rewrites it, and leaves any
-   other paste beside files to Obsidian, which inserts the files: a list beside a file lands as
-   text, without the file, on both builds, and two paragraphs beside a file give the file on both
-   (the maintainer's decisions, 2026-10-08, for a clipboard with no HTML and for one whose HTML is
-   the image's own `<img>`; round 4 of the review).
+   takes such a text wherever the paste lands: spliced when it is structural, written by the marker
+   rule after a marker, and otherwise inserted over every range as Obsidian's paste inserts a plain
+   text with no files. A list beside a file lands as text, without the file, on both builds,
+   wherever it is pasted, and two paragraphs beside a file give the file on both (the maintainer's
+   decisions, 2026-10-08, for a clipboard with no HTML and for one whose HTML is the image's own
+   `<img>`, round 4 of the review; and 2026-12-01, a list away from a marker taken too, round 5).
 
 **Every HTML paste is taken as converted.** Obsidian converts HTML only when its "Convert pasted HTML
 to Markdown" setting is on, which a plugin reads only through the private `vault.getConfig`; with
@@ -109,7 +112,7 @@ handler writes the selected text of each range linked to its URL, and the URL it
 range, as `tryPasteUrl` does. A plain or Markdown URL over a selection stays Obsidian's, which
 links it the same way on both builds and under either setting. A lone image beside files gives no
 converted text (step 3), so it falls to the plain text, and Obsidian inserts the files unless that
-text is a list.
+text is a list, which the handler takes (step 5).
 
 CodeMirror's `clipboardInputFilter`s, public API another plugin may register, apply to the plain
 text of the last step only. That is the one branch Obsidian's paste sends through CodeMirror's own
@@ -142,7 +145,11 @@ is. The text is the handler's own choice above, and is distributed across ranges
 paste distributes it: a plain text, which goes through CodeMirror's own paste, a line each when the
 lines match the ranges one for one and the whole text in each otherwise; Markdown and converted
 HTML, which go through `replaceSelection`, the whole text in each. If no range meets the rule, the
-paste stays Obsidian's, unless its text is converted HTML. The rule applies whatever "Smart
+paste stays Obsidian's, unless its text is converted HTML or a list chosen in place of files. The
+caret after each range is placed from the length of the text as the state holds it
+(`state.toText(insert).length`), not the string's: CodeMirror normalises a CRLF to one line break, so
+the string's length puts the caret one past each CRLF, and past the document's end throws, which
+lets the paste fall through to Obsidian's `- - a` (round 5 of the review). The rule applies whatever "Smart
 lists" says: with it off, 1.14.4 writes `- - a` as 1.13.7 does, and outline mode writes `- a` on
 both.
 
@@ -166,6 +173,15 @@ ordinary edit and passes, as Obsidian's own does on 1.14.4.
 - *Rewrite only on an empty item.* It leaves `- - abeta` at a non-empty item's start on 1.13.7, where
   1.14.4 gives `- abeta`.
 
+The list prefix the rule drops is the one 1.14.4's collapse reads: indentation, any `>` quote
+markers, the marker and a task box. A quoted list pasted on an empty item therefore loses its `> `
+on its first line only, and the enforcement separates the rest of the quote from the item:
+`> - a` / `> - b` on the empty item of `- A` / `- ` gives `- A` / `- a` / (blank) / `> - b` on both
+builds, which is 1.14.4's own result (the maintainer's decision, 2026-12-01, round 5).
+
+- *Leave a quoted first line to Obsidian.* 1.13.7 keeps the quote whole as `- > - a`, and 1.14.4
+  drops the `> ` all the same, so the builds would differ; the decision was one rule on every build.
+
 **The text choice and the rules are checked against Obsidian's own paste.** Rounds 1 to 3 of the
 review each found a branch of `handleDataTransfer`, a setting or a destination read wrong by hand. A
 differential check settles them as a whole: generated clipboards (plain text, Markdown, HTML,
@@ -183,8 +199,11 @@ same on both builds, and for a paste it takes, under every setting. The check us
 behaviour, not its code, so it needs no private API in the plugin, and it runs on whatever build the
 suites run on. The sweeps are in the note ("The extended check", "The check after round 4"): they
 found the image, conversion and link gaps the decisions above close, and with the seventh prototype,
-over 1300 clipboards and 5000 pastes at each destination on each build, no paste against its rule
-and no difference between the builds. It becomes an e2e spec (tasks.md).
+1344 clipboards and 5376 pastes at each destination on each build (the probe as committed), no paste
+against its rule and no difference between the builds. It becomes an e2e spec (tasks.md), which
+also reads what the probe does not: the transaction's `userEvent`, without which a structural paste
+reaches the enforcement unjudged and #372 returns while the text still matches, and the caret
+after the marker rule (round 5 of the review).
 
 **Alternatives considered.**
 - *Read 1.14.4's rewrite back as the paste*, with the clipboard text recorded at the event. Measured
@@ -236,8 +255,11 @@ and no difference between the builds. It becomes an e2e spec (tasks.md).
   `view.observer` is not public API] → A change still pending in the DOM when the paste event arrives
   (during a composition, on Android) would meet a state that does not hold it yet. Unmeasured.
 - [A list beside a file, with no HTML or Markdown or only the image's `<img>`, is taken as text] →
-  The file is not inserted, on either build. A copy that puts a list in its plain text beside an
-  image is rare; Obsidian's own choices were the file on 1.13.7 and the collapsed text on 1.14.4.
+  The file is not inserted, on either build, wherever the paste lands. A copy that puts a list in
+  its plain text beside an image is rare; Obsidian's own choices were the file on 1.13.7, and on
+  1.14.4 the collapsed text at a marker and the file elsewhere.
+- [A quoted list pasted on an item] → Its first line loses its `> `, the rest stays a quote, as on
+  1.14.4 today; 1.13.7 kept the quote whole after a repeated marker.
 
 ## Migration Plan
 

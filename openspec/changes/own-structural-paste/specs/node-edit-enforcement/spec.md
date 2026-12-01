@@ -7,10 +7,11 @@ paste handling runs and after its `editor-paste` listeners, so the enforcement j
 on every Obsidian build. The clipboard text SHALL be the one Obsidian's paste chooses, except that
 HTML SHALL be converted whatever Obsidian's "Convert pasted HTML to Markdown" says, and a plain text
 whose first line is a list item SHALL be the text where Obsidian's paste would insert the
-clipboard's files instead. A paste a listener
-handled SHALL be left alone, and any other paste SHALL be left to Obsidian unless "An HTML paste is
-inserted as converted on every build" or "A pasted list item does not repeat its destination's
-marker" takes it.
+clipboard's files instead; that text SHALL be inserted over every selection range wherever the paste
+lands, and no file inserted. A paste a listener handled SHALL be left alone, as SHALL every paste
+into an editor that is read-only, and any other paste SHALL be left to Obsidian unless "An HTML
+paste is inserted as converted on every build" or "A pasted list item does not repeat its
+destination's marker" takes it.
 
 *(Added `own-structural-paste`: Obsidian 1.14.4's paste hook rewrites a list pasted at a list item's
 content start into a replacement of the item's marker and drops the first pasted line's
@@ -72,6 +73,16 @@ indentation; the enforcement passed that replacement as an ordinary edit
 - **THEN** `b` is `a`'s child, the note reads `- top` / `  - mid` / `    - a` / `      - b`, and no
   file is inserted, on every Obsidian build
 
+#### Scenario: A lone item beside a file is taken as text away from a marker
+- **WHEN** the clipboard holds the plain text `- a` and an image file, with no HTML or Markdown, and
+  the user pastes at the end of the paragraph `x `
+- **THEN** the line reads `x - a`, and no file is inserted, on every Obsidian build
+
+#### Scenario: A read-only editor is left alone
+- **WHEN** an outline-mode editor is read-only and the user pastes `- a` / `  - b` on the empty item
+  of `- A` / `- `
+- **THEN** nothing is inserted, as outside outline mode
+
 #### Scenario: A clipboard whose paste is not its text is Obsidian's
 - **WHEN** the clipboard holds files and no text, files beside a plain text whose first line is not a
   list item (two paragraphs, say), Obsidian's properties, or a plain text beside a different
@@ -83,7 +94,7 @@ indentation; the enforcement passed that replacement as an ordinary edit
 roots to the destination depth"); `e2e-tests/specs/62-outline-edit-enforcement.e2e.ts` ("pasting
 into an empty item that is the SOLE child at a deep level re-indents there, not top level (D16,
 real-vault repro)", and the HTML, conversion-setting, list-beside-a-file, two-paragraph,
-`editor-paste` and "Smart lists" off pastes); `e2e-tests/specs/69-paste-differential.e2e.ts`;
+`editor-paste`, read-only and "Smart lists" off pastes); `e2e-tests/specs/69-paste-differential.e2e.ts`;
 `e2e-tests/specs/80-outline-zoom.e2e.ts` ("a paste at a root WITH children lands in its child scope
 (G1b)"); the drawn cases under `e2e-tests/cases/node-edit-enforcement/`
 
@@ -119,10 +130,13 @@ setting is read only through a private API, so outline mode converts on every bu
 In an outline-mode editor, for a paste not taken as structural, each selection range that sits right
 after a list item's marker SHALL receive its text without the text's own first-line list prefix,
 when that line has one: the item keeps its indentation and marker, and takes the pasted line's task
-box, else its own. The text SHALL be the clipboard text "A structural paste is taken before
+box, else its own. The prefix is the line's indentation, any `>` quote markers and the marker, as
+Obsidian 1.14.4's paste reads it, so a quoted list loses its quote on its first line only. The
+text SHALL be the clipboard text "A structural paste is taken before
 Obsidian's paste handling" chooses, and the rule SHALL apply whatever Obsidian's "Smart lists" says.
 Each range of a paste over several ranges SHALL be treated alike, and the result SHALL be the same
-on every Obsidian build.
+on every Obsidian build, a text whose lines end in CRLF included, with the caret after the text
+inserted.
 
 *(Added `own-structural-paste`: the maintainer's decision. Obsidian 1.13.7 wrote such a paste with
 the marker repeated (`- - a`), and 1.14.4's paste hook wrote it once while "Smart lists" was on;
@@ -164,6 +178,16 @@ menu, insert without a paste event and are outside this requirement, #377.)*
   item of `- A` / `- `
 - **THEN** the note reads `- A` / `- a`
 
+#### Scenario: A text with CRLF line breaks
+- **WHEN** the clipboard is `- a` followed by a CRLF line break, and the user pastes on the empty item
+  `- ` at the end of `- A` / `- `
+- **THEN** the note reads `- A` / `- a` with the caret after `a`, on every Obsidian build
+
+#### Scenario: A quoted list keeps its quote after its first line
+- **WHEN** the clipboard is `> - a` / `> - b` and the user pastes on the empty item of `- A` / `- `
+- **THEN** the note reads `- A` / `- a` / (blank) / `> - b`, the quote separated from the item, on
+  every Obsidian build
+
 #### Scenario: A lone HTML item is converted whatever the conversion setting says
 - **WHEN** Obsidian's "Convert pasted HTML to Markdown" is off, the clipboard holds the HTML list
   item `<b>a</b>` beside the plain text `x`, and the user pastes on the empty item of `- A` / `- `
@@ -176,5 +200,6 @@ menu, insert without a paste event and are outside this requirement, #377.)*
 
 **Covered by**: `tests/paste-text.test.ts`; the drawn cases under
 `e2e-tests/cases/node-edit-enforcement/`; `e2e-tests/specs/62-outline-edit-enforcement.e2e.ts` (the
-two-caret, "Smart lists" off, lone HTML item and lone-item-beside-a-file pastes);
+two-caret, "Smart lists" off, lone HTML item, CRLF, quoted-list and lone-item-beside-a-file
+pastes);
 `e2e-tests/specs/69-paste-differential.e2e.ts`

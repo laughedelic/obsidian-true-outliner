@@ -49,8 +49,8 @@ the same on both builds are measured in `docs/research/obsidian-smart-list-paste
 - **A list beside a file is taken as text.** Where the clipboard holds a plain text and files, with no
   Markdown, and no HTML or only an image's `<img>`, Obsidian's paste inserts the files on 1.13.7, and
   on 1.14.4, at a list item, its collapse inserts the text with #372's indentation loss and no file.
-  Outline mode takes the text when it is a list, its first line a list item, on both builds, and the
-  file is not inserted (the maintainer's decisions).
+  Outline mode takes the text when it is a list, its first line a list item, wherever it is pasted,
+  on both builds, and the file is not inserted (the maintainer's decisions).
 - **What Obsidian's paste turns into something else stays Obsidian's**: files with no text, files
   beside a plain text that is not a list, a plain or Markdown URL pasted over a selection, and a
   plain text it links to a different `text/uri-list`.
@@ -59,7 +59,9 @@ the same on both builds are measured in `docs/research/obsidian-smart-list-paste
   range that sits right after a list item's marker, with a pasted first line that is itself a list
   item, is written without the pasted marker: `- a` pasted on an empty item gives `- a`, not
   `- - a`. The item keeps its indentation and marker, and takes the pasted line's task box when it
-  has one. Each range of a paste over several ranges is treated the same way, with the text
+  has one. The pasted prefix includes any `>` before the marker, as on 1.14.4, so a quoted list
+  keeps its quote after its first line only, and a text with CRLF line breaks gives the same result
+  as one with LF. Each range of a paste over several ranges is treated the same way, with the text
   distributed across them as CodeMirror and Obsidian distribute it. The text is the handler's own
   choice above, so a lone HTML item is converted, and a lone item beside a file is taken. The
   maintainer's decision: a repeated marker has no use in an outline, and outline mode gives the same
@@ -75,14 +77,16 @@ the same on both builds are measured in `docs/research/obsidian-smart-list-paste
 
 ## Non-goals
 
-- A non-structural paste anywhere but right after a list item's marker: in a paragraph, or in the
-  middle of an item's text. It stays Obsidian's, and the two builds give the same result there (the
+- A non-structural paste anywhere but right after a list item's marker, other than converted HTML
+  and a list beside files: in a paragraph, or in the middle of an item's text. It stays Obsidian's, and the two builds give the same result there (the
   note's fourth prototype), so `- a` pasted inside `beta` still reads `be- ata`.
 - A structural paste over more than one range with no range right after a marker. It stays
   Obsidian's; the enforcement passes it, and the builds give the same result.
 - A plain text beside a different `text/uri-list`. Obsidian links it, the same on both builds at one
   caret; over several carets with "Smart lists" on, 1.14.4's collapse deals the link's lines to the
-  carets where 1.13.7 writes it at each (round 4 of the review).
+  carets where 1.13.7 writes it at each (round 4 of the review). Where the text spans lines, the
+  enforcement then edits the link's text, on `main` as with this change
+  ([#395](https://github.com/laughedelic/obsidian-true-outliner/issues/395)).
 - Pastes that arrive without a paste event: a text drop, and the mobile app's Paste command and its
   context menu, which insert with a dispatch that carries no user event. The enforcement reads such
   a dispatch as programmatic, so a structural text is not spliced and a lone item repeats the
@@ -120,7 +124,7 @@ None.
   and the link test, pure functions with the HTML inspection and the converter passed in.
   `src/plugin/structural-paste.ts`: Obsidian's sanitizer and converter, and a CodeMirror `paste`
   handler registered with the enforcement's extensions in `src/plugin/transaction-filter.ts`. The
-  prototype measured in the note, in its seventh version, is 185 lines in the two modules and two
+  prototype measured in the note, in its eighth version, is about 190 lines in the two modules and two
   edits there.
 - Unit tests for the pure functions; e2e coverage in the three failing specs
   (`61-selection-enforcement`, `62-outline-edit-enforcement`, `80-outline-zoom`), drawn cases for the
