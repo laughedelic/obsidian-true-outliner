@@ -1,0 +1,11 @@
+case: a lone item pasted on an empty item does not repeat the marker
+keys: ⌘V
+
+=== clipboard
+- a∅
+=== before
+- A
+- ┃
+=== expected
+- A
+- a┃

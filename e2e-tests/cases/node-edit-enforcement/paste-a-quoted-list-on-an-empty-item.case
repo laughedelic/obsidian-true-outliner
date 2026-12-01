@@ -1,0 +1,13 @@
+case: a quoted list pasted on an empty item drops the quote from its first line only
+keys: ⌘V
+
+=== clipboard
+> - a
+> - b∅
+=== before
+- A
+- ┃
+=== expected
+- A
+- a
+> - b┃

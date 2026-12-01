@@ -74,11 +74,11 @@ Every run in this group is made on three builds (`OBSIDIAN_VERSION=1.13.7`, `=1.
 code is 1.14.4's with one branch added (the note, "Obsidian 1.15.1"). Setting up the builds in a
 cloud session is in the research note's last section.
 
-- [ ] 2.1 Run the three failing cases in narrow mode: `61-selection-enforcement` "pasting a
+- [x] 2.1 Run the three failing cases in narrow mode: `61-selection-enforcement` "pasting a
   mixed-depth", `62-outline-edit-enforcement` "SOLE child at a deep level" and `80-outline-zoom` "a
   paste at a root WITH children". Negative control: with the handler unregistered, each fails on
   1.14.4 and 1.15.1 and passes on 1.13.7.
-- [ ] 2.2 Add drawn cases under `e2e-tests/cases/node-edit-enforcement/` for the payloads whose
+- [x] 2.2 Add drawn cases under `e2e-tests/cases/node-edit-enforcement/` for the payloads whose
   first-line indentation decides the tree: the sibling payload (`  - a` / `  - b`) into the empty
   item of `- A` / `- `, and a mixed-depth one whose first line is deeper than a later root
   (`  - a` / `- b` / `  - c`) into the empty child of `- A` / `  - `. Record them with `--record` on
