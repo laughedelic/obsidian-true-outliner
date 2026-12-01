@@ -121,9 +121,50 @@ export function openCorrectionMenu(
         .onClick(() => applyCorrection(view, correction)),
     );
   }
-  if ('clientX' in at) menu.showAtMouseEvent(at);
-  else menu.showAtPosition(at);
+  if ('clientX' in at) {
+    if (isTouchRelease(at)) swallowTapClick(view);
+    menu.showAtMouseEvent(at);
+  } else {
+    menu.showAtPosition(at);
+  }
 }
+
+/** How long a tap's trailing `click` may take to arrive after its release. */
+const TAP_CLICK_WINDOW_MS = 300;
+
+function isTouchRelease(event: MouseEvent): boolean {
+  return 'pointerType' in event && (event as PointerEvent).pointerType !== 'mouse';
+}
+
+/**
+ * Takes the `click` a tap sends after its release. On a phone the menu is a
+ * sheet over a backdrop that closes it on a click, and a menu opened at the
+ * release is on screen before that click arrives, so the click lands on the
+ * backdrop and dismisses the menu it just opened. Closed that way the menu can
+ * also leave its keys (arrows, Enter, Escape) taking every keypress after it.
+ *
+ * In the capture phase on the window, ahead of the backdrop and of the menu's
+ * own click-outside listener. A touch whose `touchstart` was refused sends no
+ * click at all, so the listener also goes once the window has passed.
+ */
+function swallowTapClick(view: EditorView): void {
+  const win = view.dom.ownerDocument.defaultView;
+  if (!win) return;
+  const take = (event: Event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.type === 'click') stop();
+  };
+  const stop = () => {
+    win.clearTimeout(timer);
+    for (const type of TAP_TRAILING_EVENTS) win.removeEventListener(type, take, true);
+  };
+  for (const type of TAP_TRAILING_EVENTS) win.addEventListener(type, take, true);
+  const timer = win.setTimeout(stop, TAP_CLICK_WINDOW_MS);
+}
+
+/** The compatibility events a tap sends after `touchend`, in order. */
+const TAP_TRAILING_EVENTS = ['mousedown', 'mouseup', 'click'] as const;
 
 /** The menu for the caret's line, placed at the caret. False when that line
  * holds no misplaced id. */

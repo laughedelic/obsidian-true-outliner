@@ -28,11 +28,17 @@ function menuRows(): Promise<{ title: string; disabled: boolean }[]> {
   );
 }
 
+/** How long an opened menu has to stay: past a phone sheet's close
+ * animation, which keeps a dismissed menu's rows readable while it runs. */
+const MENU_SETTLE_MS = 400;
+
 async function waitForMenu(): Promise<void> {
   await browser.waitUntil(async () => (await menuRows()).length > 0, {
     timeout: 2000,
     timeoutMsg: 'no menu opened',
   });
+  await browser.pause(MENU_SETTLE_MS);
+  if ((await menuRows()).length === 0) throw new Error('the menu opened and closed again');
 }
 
 async function closeMenu(): Promise<void> {
