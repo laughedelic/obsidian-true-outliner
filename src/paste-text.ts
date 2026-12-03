@@ -56,11 +56,21 @@ export function pastedText(
   } else if (data.getData('text/uri-list')) {
     const uri = data.getData('text/uri-list');
     if (!plain) return undefined;
-    const same = uri.toLowerCase() === plain.toLowerCase() || decodeURIComponent(uri.toLowerCase()) === plain.toLowerCase();
-    if (!same) return undefined;
+    if (!sameUri(uri, plain)) return undefined;
   }
   if (!plain || (data.files.length > 0 && !opensWithListItem(plain))) return undefined;
   return { text: plain, source: 'plain', besideFiles: data.files.length > 0 };
+}
+
+/** Whether a `text/uri-list` names the plain text's own URL, compared as Obsidian compares them. A
+ * URI that does not decode is a different one, so the paste stays Obsidian's. */
+function sameUri(uri: string, plain: string): boolean {
+  if (uri.toLowerCase() === plain.toLowerCase()) return true;
+  try {
+    return decodeURIComponent(uri.toLowerCase()) === plain.toLowerCase();
+  } catch {
+    return false;
+  }
 }
 
 /** A list line's prefix, as Obsidian's paste reads it: indentation and `>` quotes,

@@ -58,6 +58,10 @@ describe('pastedText', () => {
     expect(choose({ 'obsidian/properties': '{}', 'text/plain': '- a' })).toBeUndefined();
   });
 
+  it('gives nothing for a text/uri-list that does not decode', () => {
+    expect(choose({ 'text/plain': '- a\n  - b', 'text/uri-list': 'https://example.com/%zz' })).toBeUndefined();
+  });
+
   it('keeps a plain text whose text/uri-list is the same URL', () => {
     expect(choose({ 'text/plain': 'https://example.com', 'text/uri-list': 'https://example.com' })).toEqual({ text: 'https://example.com', source: 'plain', besideFiles: false });
   });
