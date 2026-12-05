@@ -24,12 +24,13 @@
     "case": "node scripts/run-case.ts",
     "test:e2e:docker": "node scripts/e2e-docker.ts desktop",
     "test:e2e:docker:mobile": "node scripts/e2e-docker.ts mobile",
-    "typecheck:e2e": "tsc --noEmit -p e2e-tests",
+    "typecheck:e2e": "tsc --noEmit -p e2e-tests && tsc --noEmit -p website/capture",
     "typecheck:scripts": "tsc --noEmit -p scripts",
     "version": "node scripts/version-bump.ts && git add manifest.json versions.json",
     "docs:preview": "vitepress preview website",
     "docs:build": "vitepress build website",
-    "docs:dev": "vitepress dev website"
+    "docs:dev": "vitepress dev website",
+    "docs:capture": "node scripts/capture-media.ts"
   },
   "license": "MPL-2.0",
   "type": "module",
