@@ -30,7 +30,8 @@
     "docs:preview": "vitepress preview website",
     "docs:build": "vitepress build website",
     "docs:dev": "vitepress dev website",
-    "docs:capture": "node scripts/capture-media.ts"
+    "docs:capture": "node scripts/capture-media.ts",
+    "docs:readme-tour": "node scripts/readme-tour.ts"
   },
   "license": "MPL-2.0",
   "type": "module",
