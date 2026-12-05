@@ -18,6 +18,10 @@ context: |
   open questions/decision log).
 githubCopilot:
   cloudAgent: true
+# The skills stay in this repository, where Copilot's cloud agent and every
+# session's checkout read them; `openspec update` asks no question about a global
+# install.
+skillsScope: project
 
 # Injected into the matching artifact's generation prompt. Repo-wide conventions live
 # in AGENTS.md; these cover only what OpenSpec itself writes.
@@ -36,7 +40,8 @@ rules:
   tasks:
     - A task that adds a test also states its negative control - the change that
       must make it fail.
-    - The final task is `openspec validate <change> --strict`.
+    - The final task is `openspec validate <change> --strict`, with a
+      requirement past 500 characters the one warning allowed to stand.
 
 # Advisory guidance returned by `openspec instructions apply|archive --json`.
 operations:
