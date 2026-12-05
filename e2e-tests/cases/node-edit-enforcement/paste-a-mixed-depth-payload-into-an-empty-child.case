@@ -1,0 +1,15 @@
+case: a payload whose first line is deeper than a later root lands with its roots at the destination depth (#372)
+keys: ⌘V
+
+=== clipboard
+  - a
+- b
+  - c
+=== before
+- A
+  - ┃
+=== expected
+- A
+    - a
+    - b
+        - c┃

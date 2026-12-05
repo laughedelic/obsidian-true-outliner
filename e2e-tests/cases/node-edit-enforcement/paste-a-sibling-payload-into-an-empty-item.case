@@ -1,0 +1,13 @@
+case: a payload of siblings pasted into an empty item lands as siblings at its depth (#372)
+keys: ⌘V
+
+=== clipboard
+  - a
+  - b
+=== before
+- A
+- ┃
+=== expected
+- A
+- a
+- b┃

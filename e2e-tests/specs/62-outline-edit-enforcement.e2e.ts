@@ -12,6 +12,7 @@ import { browser, expect } from '@wdio/globals';
 import { obsidianPage } from 'wdio-obsidian-service';
 import { Key } from 'webdriverio';
 import * as h from '../helpers.js';
+import * as paste from '../paste.js';
 import { exempt } from '../monitors.js';
 import { REJECTION_MESSAGES } from '../../src/plugin/messages';
 
@@ -1086,5 +1087,155 @@ describe('node-edit-enforcement: Phase C evidence', function () {
     // scripted manual-pass scenario (recorded in the change's verification
     // notes, task 5.2), not silently skipped.
     this.skip();
+  });
+});
+
+// ---- a structural paste taken before Obsidian's paste handling ------------
+// The pastes a case file cannot hold: HTML, files, settings, a read-only editor, an `editor-paste`
+// listener, CRLF, several carets (openspec/changes/own-structural-paste, task 2.3). Each runs on
+// every build the suites run; docs/research/obsidian-smart-list-paste holds what they measure.
+
+const LIST_HTML = '<ul><li>a<ul><li>b</li></ul></li></ul>';
+const DEEP = '- top\n  - mid\n    - \n';
+
+/** Pastes `clipboard` with the caret at (line, ch) of `md`, outline mode on or off, and returns the
+ * note's text. */
+async function pasteAt(md: string, line: number, ch: number, clipboard: paste.Clipboard, outline = true): Promise<string> {
+  await h.createNote(NOTE, md);
+  await h.setOutlineMode(outline);
+  await h.setCursor(line, ch);
+  await paste.synthPaste(clipboard);
+  return h.getBuffer();
+}
+
+/** The same, over the selections given as offset pairs. */
+async function pasteOver(md: string, ranges: [number, number][], clipboard: paste.Clipboard, outline = true): Promise<string> {
+  await h.createNote(NOTE, md);
+  await h.setOutlineMode(outline);
+  await paste.selectOffsets(ranges);
+  await paste.synthPaste(clipboard);
+  return h.getBuffer();
+}
+
+describe('node-edit-enforcement: a structural paste is taken before Obsidian\'s paste handling', function () {
+  before(async function () {
+    await obsidianPage.resetVault();
+    await h.resetPluginState();
+  });
+
+  afterEach(async function () {
+    await paste.takeOffTestExtensions();
+    await paste.unregisterPasteListener();
+    await paste.restorePasteSettings();
+    await paste.deletePastedImages();
+    await h.dismissNotices();
+  });
+
+  it('an HTML list lands as its Markdown in an empty item two levels deep, alone and beside images', async function () {
+    const images: [string, paste.Clipboard][] = [
+      ['alone', { entries: { 'text/html': LIST_HTML, 'text/plain': 'a\nb' } }],
+      ['with a web image', { entries: { 'text/html': LIST_HTML + '<p><img src="https://example.com/x.png"></p>', 'text/plain': 'a\nb' } }],
+      ['with a data: image', { entries: { 'text/html': LIST_HTML + '<p><img src="data:image/png;base64,' + 'A'.repeat(1200) + '"></p>', 'text/plain': 'a\nb' } }],
+      ['beside a PNG file', { entries: { 'text/html': LIST_HTML, 'text/plain': 'a\nb' }, png: true }],
+    ];
+    for (const [name, clipboard] of images) {
+      const after = await pasteAt(DEEP, 2, 6, clipboard);
+      expect({ name, head: after.split('\n').slice(0, 4).join('\n') }).toEqual({ name, head: '- top\n  - mid\n    - a\n      - b' });
+    }
+    expect(await paste.pastedImages()).toEqual([]);
+  });
+
+  it('an HTML list with a javascript: link inserts what Obsidian\'s own paste inserts', async function () {
+    const clipboard = { entries: { 'text/html': '<ul><li><a href="javascript:alert(1)">a</a><ul><li>b</li></ul></li></ul>', 'text/plain': 'a\nb' } };
+    const on = await pasteAt('', 0, 0, clipboard);
+    const off = await pasteAt('', 0, 0, clipboard, false);
+    // The enforcement writes the inserted child in the note's indent unit, a tab in this vault.
+    expect(on.replace(/\t/g, '    ')).toBe(off);
+    expect(on).not.toContain('javascript:');
+  });
+
+  it('a registered input filter changes a plain-text paste and not an HTML one', async function () {
+    await h.createNote(NOTE, '');
+    await h.setOutlineMode(true);
+    await paste.appendTestExtension('filter');
+    await paste.synthPaste({ entries: { 'text/plain': '- a\n  - b' } });
+    expect(await h.getBuffer()).toContain('⟦F⟧');
+    await h.createNote(NOTE, '');
+    await paste.appendTestExtension('filter');
+    await paste.synthPaste({ entries: { 'text/html': LIST_HTML, 'text/plain': 'a\nb' } });
+    expect(await h.getBuffer()).not.toContain('⟦F⟧');
+  });
+
+  it('a list beside a PNG is taken as text, a paragraph beside it is left to Obsidian', async function () {
+    const list = await pasteAt('- A\n- \n', 1, 2, { entries: { 'text/plain': '- a\n  - b' }, png: true });
+    expect(list).toBe('- A\n- a\n\t- b\n');
+    expect(await paste.pastedImages()).toEqual([]);
+    const paragraphs = await pasteAt('- A\n- \n', 1, 2, { entries: { 'text/plain': 'a\n\nb' }, png: true });
+    expect(paragraphs).toContain('Pasted image');
+  });
+
+  it('a lone item beside a PNG is taken as text on an empty item and at the end of a paragraph', async function () {
+    expect(await pasteAt('- A\n- \n', 1, 2, { entries: { 'text/plain': '- a' }, png: true })).toBe('- A\n- a\n');
+    expect(await pasteAt('- A\n- \n', 1, 2, { entries: { 'text/plain': '- a', 'text/html': '<img src="https://example.com/x.png">' }, png: true })).toBe('- A\n- a\n');
+    expect(await pasteAt('x \n', 0, 2, { entries: { 'text/plain': '- a' }, png: true })).toBe('x - a\n');
+    expect(await paste.pastedImages()).toEqual([]);
+    expect(await pasteAt('x \n', 0, 2, { entries: { 'text/plain': '- a' }, png: true }, false)).toContain('Pasted image');
+  });
+
+  it('with "Smart lists" off, case 1 keeps its tree and a lone item does not repeat the marker', async function () {
+    await paste.setPasteSetting('smartIndentList', false);
+    const case1 = await pasteAt('- DEST\n  - d1\n  - \n', 2, 4, { entries: { 'text/plain': '  - c2\n- S\n  - t1\n  - t2' } });
+    expect(case1).toBe('- DEST\n  - d1\n  - c2\n  - S\n    - t1\n    - t2\n');
+    expect(await pasteAt('- A\n- \n', 1, 2, { entries: { 'text/plain': '- a' } })).toBe('- A\n- a\n');
+  });
+
+  it('with "Convert pasted HTML to Markdown" off, HTML is converted all the same', async function () {
+    await paste.setPasteSetting('autoConvertHtml', false);
+    const list = await pasteAt(DEEP, 2, 6, { entries: { 'text/html': LIST_HTML, 'text/plain': 'a\nb' } });
+    expect(list.split('\n').slice(0, 4).join('\n')).toBe('- top\n  - mid\n    - a\n      - b');
+    expect(await pasteAt('- A\n- \n', 1, 2, { entries: { 'text/html': '<ul><li><b>a</b></li></ul>', 'text/plain': 'x' } })).toBe('- A\n- **a**\n');
+    expect(await pasteAt('p\n', 0, 1, { entries: { 'text/html': '<p><b>a</b></p>', 'text/plain': '- x' } })).toBe('p**a**\n');
+    const link = { entries: { 'text/html': '<span>https://example.com</span>', 'text/plain': 'x' } };
+    expect(await pasteOver('x see y\n', [[2, 5]], link)).toBe('x [see](https://example.com) y\n');
+    expect(await pasteOver('x see y\n', [[2, 5]], link, false)).toBe('x x y\n');
+  });
+
+  it('leaves a read-only editor alone', async function () {
+    for (const text of ['- a\n  - b', '- a']) {
+      await h.createNote(NOTE, '- A\n- \n');
+      await h.setOutlineMode(true);
+      await paste.appendTestExtension('readOnly');
+      await h.setCursor(1, 2);
+      await paste.synthPaste({ entries: { 'text/plain': text } });
+      expect(await h.getBuffer()).toBe('- A\n- \n');
+      await paste.takeOffTestExtensions();
+    }
+  });
+
+  it('a lone item with a CRLF line break gives what the LF text gives, the caret after it', async function () {
+    for (const md of ['- A\n- \n', '- A\n- ']) {
+      const crlf = await pasteAt(md, 1, 2, { entries: { 'text/plain': '- a\r\n' } });
+      const crlfCaret = await paste.selectionOffsets();
+      const lf = await pasteAt(md, 1, 2, { entries: { 'text/plain': '- a\n' } });
+      expect({ md, crlf, caret: crlfCaret }).toEqual({ md, crlf: lf, caret: await paste.selectionOffsets() });
+    }
+    const mid = await pasteAt('- A\n- be\n', 1, 2, { entries: { 'text/plain': '- a\r\n' } });
+    expect(mid).toBe('- A\n- a\nbe\n');
+    expect(await paste.selectionOffsets()).toEqual([{ anchor: 8, head: 8 }]);
+  });
+
+  it('a paste an editor-paste listener handled keeps only what the listener inserted', async function () {
+    await paste.registerPasteListener('LISTENER');
+    expect(await pasteAt('- A\n- \n', 1, 2, { entries: { 'text/plain': '- a\n  - b' } })).toBe('- A\n- LISTENER\n');
+  });
+
+  it('several carets: a line each on empty items, and as outline mode off elsewhere', async function () {
+    expect(await pasteOver('- A\n- \n- \n', [[6, 6], [9, 9]], { entries: { 'text/plain': '- a\n- b' } })).toBe('- A\n- a\n- b\n');
+    const paragraphs = 'one\n\ntwo\n';
+    const structural = { entries: { 'text/plain': '- a\n  - b' } };
+    expect(await pasteOver(paragraphs, [[3, 3], [8, 8]], structural)).toBe(await pasteOver(paragraphs, [[3, 3], [8, 8]], structural, false));
+    const lone = { entries: { 'text/plain': '- a' } };
+    expect(await pasteAt('- beta\n', 0, 4, lone)).toBe(await pasteAt('- beta\n', 0, 4, lone, false));
+    expect(await pasteAt('x y\n', 0, 1, lone)).toBe(await pasteAt('x y\n', 0, 1, lone, false));
   });
 });

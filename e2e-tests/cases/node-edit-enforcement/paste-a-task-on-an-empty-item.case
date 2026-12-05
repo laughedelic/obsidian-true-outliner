@@ -1,0 +1,11 @@
+case: a pasted task brings its box to an empty item
+keys: ⌘V
+
+=== clipboard
+- [x] a∅
+=== before
+- A
+- ┃
+=== expected
+- A
+- [x] a┃

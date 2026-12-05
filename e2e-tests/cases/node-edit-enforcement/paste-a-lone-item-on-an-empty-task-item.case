@@ -1,0 +1,11 @@
+case: a lone item pasted on an empty task item keeps the box
+keys: ⌘V
+
+=== clipboard
+- a∅
+=== before
+- A
+- [ ] ┃
+=== expected
+- A
+- [ ] a┃

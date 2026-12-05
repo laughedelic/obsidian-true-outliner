@@ -44,6 +44,7 @@ import { parsedDoc } from './parsed-doc';
 import { zoomScope } from './zoom-scope';
 import { escapesZoom } from './zoom-enforce';
 import { isNestedTransaction } from './nested-editor';
+import { structuralPaste } from './structural-paste';
 import { changedLineSpansOf, editFactsOf, userChanges, userEventOf } from './user-changes';
 import type { TransactionStats } from './stats';
 
@@ -302,5 +303,5 @@ export function transactionFilterExtension(
     }
   });
 
-  return [filter, vetoCue];
+  return [filter, vetoCue, structuralPaste];
 }

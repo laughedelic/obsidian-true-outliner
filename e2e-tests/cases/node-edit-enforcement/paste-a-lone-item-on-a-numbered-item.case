@@ -1,0 +1,11 @@
+case: a lone item pasted on an empty numbered item keeps the number
+keys: ⌘V
+
+=== clipboard
+- a∅
+=== before
+1. A
+2. ┃
+=== expected
+1. A
+2. a┃
