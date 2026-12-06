@@ -222,6 +222,24 @@ export function renderInlineMarkdown(source: string): string {
   return html;
 }
 
+/** The text of an HTML string, parsed apart from the page. */
+function htmlText(html: string): string {
+  return new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '';
+}
+
+// The plugin's paste handling asks Obsidian for these two. A demo editor takes
+// no paste, so they only have to exist and be harmless: both keep the text and
+// drop the markup.
+export function sanitizeHTMLToDom(html: string): DocumentFragment {
+  const fragment = document.createDocumentFragment();
+  fragment.append(htmlText(html));
+  return fragment;
+}
+
+export function htmlToMarkdown(html: string): string {
+  return htmlText(html);
+}
+
 export const MarkdownRenderer = {
   render(_app: unknown, source: string, el: HTMLElement, _path: string, _component: unknown): Promise<void> {
     const p = document.createElement('p');
