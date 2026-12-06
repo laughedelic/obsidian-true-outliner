@@ -42,8 +42,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.to-demo-frame .to-demo-bar button,
-.to-demo-frame .to-demo-bar label {
+.to-demo-frame .to-demo-bar button {
   font: inherit;
   color: inherit;
   background: transparent;
@@ -56,8 +55,7 @@
   gap: 0.35rem;
   line-height: 1.4;
 }
-.to-demo-frame .to-demo-bar button:hover,
-.to-demo-frame .to-demo-bar label:hover {
+.to-demo-frame .to-demo-bar button:hover {
   border-color: var(--vp-c-brand-1);
   color: var(--vp-c-text-1);
 }
@@ -66,8 +64,7 @@
   border-color: var(--vp-c-brand-1);
   color: var(--vp-c-text-1);
 }
-.to-demo-frame .to-demo-bar button:focus-visible,
-.to-demo-frame .to-demo-bar input:focus-visible {
+.to-demo-frame .to-demo-bar button:focus-visible {
   outline: 2px solid var(--vp-c-brand-1);
   outline-offset: 1px;
 }
@@ -78,30 +75,22 @@
 .to-demo-frame .to-demo-body .to-demo {
   min-height: 12rem;
 }
-.to-demo-frame .to-demo-hint {
-  position: absolute;
-  right: 0.75rem;
-  bottom: 0.6rem;
-  font-family: var(--vp-font-family-mono);
-  font-size: 11.5px;
-  color: var(--vp-c-text-3);
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
-  padding: 0.15rem 0.5rem;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.to-demo-frame .to-demo-hint.is-on {
-  opacity: 1;
-}
+/* One line, whatever it says: the step playing now, or what the frame is. */
 .to-demo-frame .to-demo-caption {
   padding: 0.5rem 0.9rem;
   border-top: 1px solid var(--vp-c-divider);
   font-size: 13px;
+  line-height: 1.5;
   color: var(--vp-c-text-2);
   background: var(--vp-c-bg-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.to-demo-frame .to-demo-hint {
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  color: var(--vp-c-text-1);
 }
 .to-demo-frame kbd {
   font-family: var(--vp-font-family-mono);
@@ -112,19 +101,6 @@
   padding: 0 0.35em;
   background: var(--vp-c-bg);
 }
-.to-demo-frame .to-demo-source {
-  margin: 0;
-  padding: 1rem 1.25rem;
-  font-family: var(--vp-font-family-mono);
-  font-size: 13px;
-  line-height: 1.55;
-  white-space: pre;
-  overflow-x: auto;
-  color: var(--vp-c-text-1);
-  background: var(--vp-c-bg);
-  tab-size: 4;
-}
-
 /* VitePress's content styles reach into the editor; keep them out. */
 .vp-doc .to-demo-frame :is(p, ul, ol, h1, h2, h3, h4, h5, h6, blockquote, code, pre) {
   margin: 0;
@@ -160,9 +136,6 @@
   background: var(--vp-c-brand-1);
   animation: to-demo-pulse 1.2s ease-in-out infinite;
 }
-.to-demo-frame .to-demo-state.is-paused::before {
-  background: #d99a2b;
-}
 @keyframes to-demo-pulse {
   50% {
     opacity: 0.35;
@@ -191,8 +164,27 @@
   flex: 1;
   min-height: 26rem;
 }
+/* Out of the flow, so the note's own length never sets the frame's height:
+ * the editor scrolls inside the body it is given. */
+.to-gallery .to-demo-host {
+  position: absolute;
+  inset: 0;
+}
 .to-gallery .to-demo-body .to-demo {
   height: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .to-gallery .to-demo .cm-scroller {
+    scroll-behavior: smooth;
+  }
+}
+/* The editor never has focus, and CodeMirror shows its caret only to a
+ * focused editor; a playback needs it on screen the whole time. */
+.to-gallery .to-demo .cm-cursorLayer {
+  animation: steps(1) cm-blink 1.2s infinite;
+}
+.to-gallery .to-demo .cm-cursorLayer .cm-cursor {
+  display: block;
 }
 .to-gallery-side {
   display: flex;
@@ -279,14 +271,25 @@
 .to-gallery-index li.is-active button .to-gallery-num {
   color: var(--vp-c-brand-1);
 }
+/* One linear run per sequence, as long as the sequence itself, so the bar
+ * moves at a constant pace whatever the steps are. */
 .to-gallery-index button .to-gallery-progress {
   position: absolute;
   left: 0;
+  right: 0;
   bottom: 0;
   height: 2px;
-  width: var(--progress, 0%);
   background: var(--vp-c-brand-1);
-  transition: width 0.4s linear;
+  transform-origin: left;
+  animation: to-gallery-progress linear both;
+}
+@keyframes to-gallery-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 @media (max-width: 860px) {
   .to-gallery {

@@ -2,8 +2,8 @@
 /**
  * One editor, several focused sequences: the editor plays one while its
  * explanation stands beside it, pauses, moves to the next, and cycles. The
- * index on the side jumps to any of them. A person touching the editor stops
- * the playback and gets a live editor; Play hands it back.
+ * index on the side jumps to any of them. The editor is a playback surface
+ * only: nothing a person does reaches it but Play, Stop and the index.
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { withBase } from 'vitepress';
@@ -29,18 +29,18 @@ const runner = shallowRef<ScriptRunner | null>(null);
 const list = computed(() => props.sequences ?? SEQUENCES);
 const index = ref(0);
 const current = computed(() => list.value[index.value]!);
-const status = ref<'idle' | 'playing' | 'paused' | 'stopped'>('idle');
+const status = ref<'idle' | 'playing' | 'stopped'>('idle');
 const stepLabel = ref('');
-const stepIndex = ref(0);
-const stepCount = ref(1);
+/** One number per sequence played: a new one restarts the progress bar. */
+const pass = ref(0);
+/** How long the sequence playing now takes, its closing pause included. */
+const duration = ref(0);
+let stepDuration: ((step: ScriptStep, delay: number) => number) | null = null;
 let observer: IntersectionObserver | null = null;
-let stopInput: (() => void) | null = null;
 let run = 0;
-let reducedMotion = false;
 
 const stateText = computed(() => {
   if (status.value === 'playing') return `Playing ${index.value + 1} of ${list.value.length}`;
-  if (status.value === 'paused') return 'Paused: the editor is yours';
   if (status.value === 'stopped') return 'Stopped';
   return 'Ready';
 });
@@ -70,6 +70,11 @@ function prepare(seq: DemoSequence) {
   ed.setOutline(true);
   if (ed.isZoomed()) ed.zoomOut();
   ed.foldAll('unfold');
+  ed.setOutline(seq.outline ?? true);
+  // The caret waits at the end of the title: Live Preview shows a line's
+  // syntax only while the caret is at its very start.
+  ed.view.dispatch({ selection: { anchor: ed.view.state.doc.line(1).to } });
+  ed.view.scrollDOM.scrollTop = 0;
 }
 
 const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
@@ -87,11 +92,10 @@ async function playFrom(start: number) {
   while (run === mine) {
     const seq = list.value[index.value]!;
     prepare(seq);
-    stepIndex.value = 0;
-    stepCount.value = seq.steps.length;
     stepLabel.value = '';
-    await r.run(seq.steps, (step, i) => {
-      stepIndex.value = i + 1;
+    duration.value = seq.steps.reduce((ms, step) => ms + (stepDuration?.(step, props.delay) ?? 0), props.between);
+    pass.value++;
+    await r.run(seq.steps, (step) => {
       const label = labelOf(step);
       if (label) stepLabel.value = label;
     });
@@ -102,7 +106,7 @@ async function playFrom(start: number) {
   }
 }
 
-function stop(next: 'paused' | 'stopped') {
+function stop(next: 'idle' | 'stopped') {
   run++;
   runner.value?.cancel();
   status.value = next;
@@ -119,26 +123,27 @@ function pick(i: number) {
 }
 
 onMounted(async () => {
-  const { createOutlineEditor, scriptRunner } = await import('../../demo/editor');
+  const { createOutlineEditor, scriptRunner, stepDuration: durationOf } = await import('../../demo/editor');
+  stepDuration = durationOf;
   await import('../../demo/obsidian-theme.css');
   // The plugin's stylesheet, from its parts under styles/ in filename order.
   import.meta.glob('../../../styles/*.css', { eager: true });
   if (!host.value) return;
-  const ed = createOutlineEditor(host.value, { doc: current.value.doc ?? KITCHEN, path: props.title, outline: true });
+  const ed = createOutlineEditor(host.value, {
+    doc: current.value.doc ?? KITCHEN,
+    path: props.title,
+    outline: current.value.outline ?? true,
+  });
   editor.value = ed;
   runner.value = scriptRunner(ed, props.delay);
-  stopInput = ed.onUserInput(() => {
-    if (status.value === 'playing') stop('paused');
-  });
-  reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reducedMotion) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   observer = new IntersectionObserver(
     (entries) => {
       const visible = entries.some((e) => e.isIntersecting);
       if (visible && status.value === 'idle') void playFrom(0);
       // Out of view, a cycling demo is work nobody sees; back in view it
       // resumes only if nobody stopped it.
-      if (!visible && status.value === 'playing') stop('stopped'), (status.value = 'idle');
+      if (!visible && status.value === 'playing') stop('idle');
     },
     { threshold: 0.35 },
   );
@@ -147,7 +152,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   observer?.disconnect();
-  stopInput?.();
+  run++;
   runner.value?.cancel();
   editor.value?.destroy();
 });
@@ -159,18 +164,17 @@ onBeforeUnmount(() => {
       <figure class="to-demo-frame">
         <div class="to-demo-bar">
           <span class="to-demo-title">{{ title }}</span>
-          <span class="to-demo-state" :class="{ 'is-playing': status === 'playing', 'is-paused': status === 'paused' }">{{ stateText }}</span>
+          <span class="to-demo-state" :class="{ 'is-playing': status === 'playing' }">{{ stateText }}</span>
           <button type="button" @click="toggle" :aria-pressed="status === 'playing'">
-            {{ status === 'playing' ? 'Stop' : status === 'paused' ? 'Resume' : 'Play' }}
+            {{ status === 'playing' ? 'Stop' : 'Play' }}
           </button>
         </div>
-        <div class="to-demo-body">
-          <div ref="host" style="height: 100%"></div>
-          <div class="to-demo-hint" :class="{ 'is-on': !!stepLabel && status === 'playing' }">{{ stepLabel }}</div>
+        <div class="to-demo-body" role="img" :aria-label="`A note in the editor, playing: ${current.title}. ${current.blurb}`">
+          <div ref="host" class="to-demo-host"></div>
         </div>
         <figcaption class="to-demo-caption">
-          <span v-if="status === 'paused'">Type, press <kbd>Tab</kbd>, <kbd>⌘A</kbd> or <kbd>⌘⌥↑</kbd>, click a marker. Resume when you are done.</span>
-          <span v-else>Live: the plugin's own editor code, running here. Click into it to try the keys yourself.</span>
+          <span v-if="stepLabel && status === 'playing'" class="to-demo-hint">{{ stepLabel }}</span>
+          <span v-else>A scripted playback, run by the plugin's own editor code.</span>
         </figcaption>
       </figure>
       <aside class="to-gallery-side">
@@ -187,8 +191,9 @@ onBeforeUnmount(() => {
               <span>{{ seq.title }}</span>
               <span
                 v-if="i === index && status === 'playing'"
+                :key="pass"
                 class="to-gallery-progress"
-                :style="{ '--progress': `${Math.round((stepIndex / stepCount) * 100)}%` }"
+                :style="{ animationDuration: `${duration}ms` }"
               ></span>
             </button>
           </li>

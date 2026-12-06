@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { withBase } from 'vitepress';
 import DemoGallery from './DemoGallery.vue';
 import Clip from '../theme/Clip.vue';
@@ -29,23 +30,37 @@ const ourFile = `# Kitchen renovation
 - tile: reclaimed terracotta
 - handles: undecided
 	- brass ages well`;
+
+// Two hero layouts, kept side by side while we choose between them: the
+// player inside the first view (the default), or `?hero=below`, where the
+// first view is the pitch alone and the player takes the next one whole.
+const heroBelow = ref(false);
+onMounted(() => {
+  heroBelow.value = new URLSearchParams(window.location.search).get('hero') === 'below';
+  document.documentElement.classList.toggle('lp-snap', heroBelow.value);
+});
+onBeforeUnmount(() => document.documentElement.classList.remove('lp-snap'));
 </script>
 
 <template>
   <div class="lp">
-    <section class="lp-hero">
-      <p class="lp-eyebrow">An Obsidian plugin · early preview</p>
-      <h1 class="lp-title">A true outliner.<br />Your notes stay markdown.</h1>
-      <p class="lp-lede">
-        True Outliner turns any Obsidian note into a tree of nodes you move, split, select, fold and zoom by the
-        node, the way Workflowy and Logseq work, in the plain markdown files you already have. Nothing is written to a
-        file but the markdown it already says.
-      </p>
-      <div class="lp-actions">
-        <a class="lp-btn lp-btn-primary" :href="withBase('/guide/installation')">Install with BRAT</a>
-        <a class="lp-btn" :href="withBase('/guide/')">Read the guide</a>
+    <section class="lp-hero" :class="{ 'lp-hero-below': heroBelow }">
+      <div class="lp-hero-head">
+        <p class="lp-eyebrow">An Obsidian plugin · early preview</p>
+        <h1 class="lp-title">A true outliner. <br />Your notes stay markdown.</h1>
+        <div class="lp-intro">
+          <p class="lp-lede">
+            Any Obsidian note becomes a tree you move, fold and zoom by the node, as in Workflowy or Logseq. Nothing is
+            written to the file but its own markdown.
+          </p>
+          <div class="lp-actions">
+            <a class="lp-btn lp-btn-primary" :href="withBase('/guide/installation')">Install with BRAT</a>
+            <a class="lp-btn" :href="withBase('/guide/')">Read the guide</a>
+          </div>
+        </div>
+        <a v-if="heroBelow" class="lp-down" href="#demo">See it work</a>
       </div>
-      <DemoGallery class="lp-gallery" />
+      <DemoGallery id="demo" class="lp-gallery" />
     </section>
 
     <section class="lp-chapter">
@@ -213,7 +228,7 @@ const ourFile = `# Kitchen renovation
   --lp-display: 'Manrope', var(--vp-font-family-base);
   max-width: var(--lp-max);
   margin: 0 auto;
-  padding: calc(var(--vp-nav-height) + 3rem) 24px 4rem;
+  padding: 1.5rem 24px 4rem;
   font-family: var(--vp-font-family-base);
 }
 .lp h1,
@@ -262,22 +277,82 @@ const ourFile = `# Kitchen renovation
   margin: 0 0 0.9rem;
 }
 .lp-title {
-  font-size: clamp(2rem, 4.6vw, 3.4rem);
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
   font-weight: 800;
   line-height: 1.08;
-  max-width: 22ch;
 }
-.lp-lede {
-  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+.lp-title br {
+  display: none;
+}
+.lp-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2.5rem;
+  margin: 0.9rem 0 1.5rem;
+}
+.lp p.lp-lede {
+  font-size: clamp(1.05rem, 1.4vw, 1.15rem);
   color: var(--vp-c-text-2);
-  max-width: 64ch;
-  margin-top: 1.1rem;
+  max-width: 68ch;
+  margin: 0;
 }
 .lp-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin: 1.4rem 0 2.2rem;
+  flex-shrink: 0;
+}
+/* The player ends where the first view does: its editor takes what the pitch
+ * above leaves of the window. */
+.lp-gallery {
+  --lp-demo-height: clamp(18rem, calc(100svh - var(--vp-nav-height) - 19rem), 32rem);
+  scroll-margin-top: calc(var(--vp-nav-height) + 1.5rem);
+}
+.lp-gallery.to-gallery .to-demo-body {
+  min-height: var(--lp-demo-height);
+  height: var(--lp-demo-height);
+}
+
+/* The other layout: the pitch fills the first view, and the player is the
+ * next stop of the scroll, whole. */
+.lp-hero-below .lp-hero-head {
+  min-height: calc(100svh - var(--vp-nav-height) - 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 12svh;
+}
+.lp-hero-below .lp-title {
+  font-size: clamp(2.2rem, 5.2vw, 4rem);
+  max-width: 22ch;
+}
+.lp-hero-below .lp-title br {
+  display: inline;
+}
+.lp-hero-below .lp-intro {
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 1.2rem;
+}
+.lp-hero-below .lp p.lp-lede {
+  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  max-width: 56ch;
+}
+.lp a.lp-down {
+  align-self: flex-start;
+  font-weight: 600;
+  color: var(--vp-c-text-2);
+}
+.lp a.lp-down::after {
+  content: ' ↓';
+}
+.lp-hero-below .lp-gallery {
+  --lp-demo-height: clamp(18rem, calc(100svh - var(--vp-nav-height) - 8rem), 36rem);
+  scroll-snap-align: start;
+}
+html.lp-snap {
+  scroll-snap-type: y proximity;
 }
 .lp-btn {
   display: inline-flex;
@@ -503,6 +578,17 @@ const ourFile = `# Kitchen renovation
 }
 
 @media (max-width: 860px) {
+  .lp-title br {
+    display: inline;
+  }
+  .lp-intro {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .lp-gallery,
+  .lp-hero-below .lp-gallery {
+    --lp-demo-height: min(22rem, calc(100svh - var(--vp-nav-height) - 6rem));
+  }
   .lp-two,
   .lp-row,
   .lp-row-flip,
