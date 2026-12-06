@@ -35,11 +35,86 @@ const ourFile = `# Kitchen renovation
 // player inside the first view (the default), or `?hero=below`, where the
 // first view is the pitch alone and the player takes the next one whole.
 const heroBelow = ref(false);
+let stopCarry: (() => void) | null = null;
+
+/**
+ * The scroll of the `?hero=below` layout has two stops, the top of the page
+ * and the player, and no rest between them: a scroll that leaves one is
+ * carried to the other. Below the player the page scrolls as any page does.
+ */
+function carryScroll(): () => void {
+  /** How far a scroll has to leave a stop before it is carried on. */
+  const SLACK = 16;
+  let last = window.scrollY;
+  let direction = 0;
+  let target: number | null = null;
+  let touching = false;
+  let release = 0;
+
+  const playerStop = (): number | null => {
+    const player = document.getElementById('demo');
+    if (!player) return null;
+    const margin = parseFloat(getComputedStyle(player).scrollMarginTop) || 0;
+    return Math.round(player.getBoundingClientRect().top + window.scrollY - margin);
+  };
+  const carry = (to: number) => {
+    target = to;
+    window.scrollTo({ top: to, behavior: 'smooth' });
+    // A carry that something interrupted must not hold the page for good.
+    window.clearTimeout(release);
+    release = window.setTimeout(() => (target = null), 1200);
+  };
+  const settle = () => {
+    const y = window.scrollY;
+    const stop = playerStop();
+    if (stop === null || y <= SLACK || y >= stop - SLACK) return;
+    if (direction > 0) carry(stop);
+    else if (direction < 0) carry(0);
+  };
+  const onScroll = () => {
+    const y = window.scrollY;
+    if (y !== last) direction = y > last ? 1 : -1;
+    last = y;
+    if (target !== null) {
+      if (Math.abs(y - target) < 2) target = null;
+      return;
+    }
+    if (!touching) settle();
+  };
+  // A wheel turned during a carry would cancel it halfway.
+  const onWheel = (e: WheelEvent) => {
+    if (target !== null) e.preventDefault();
+  };
+  // A finger on the page owns the scroll; the carry waits for it to lift.
+  const onTouchStart = () => {
+    touching = true;
+    target = null;
+  };
+  const onTouchEnd = () => {
+    touching = false;
+    settle();
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('wheel', onWheel, { passive: false });
+  window.addEventListener('touchstart', onTouchStart, { passive: true });
+  window.addEventListener('touchend', onTouchEnd, { passive: true });
+  window.addEventListener('touchcancel', onTouchEnd, { passive: true });
+  return () => {
+    window.clearTimeout(release);
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('wheel', onWheel);
+    window.removeEventListener('touchstart', onTouchStart);
+    window.removeEventListener('touchend', onTouchEnd);
+    window.removeEventListener('touchcancel', onTouchEnd);
+  };
+}
+
 onMounted(() => {
   heroBelow.value = new URLSearchParams(window.location.search).get('hero') === 'below';
-  document.documentElement.classList.toggle('lp-snap', heroBelow.value);
+  if (heroBelow.value && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) stopCarry = carryScroll();
 });
-onBeforeUnmount(() => document.documentElement.classList.remove('lp-snap'));
+onBeforeUnmount(() => stopCarry?.());
 </script>
 
 <template>
@@ -316,8 +391,12 @@ onBeforeUnmount(() => document.documentElement.classList.remove('lp-snap'));
 
 /* The other layout: the pitch fills the first view, and the player is the
  * next stop of the scroll, whole. */
+/* The pitch takes the whole first view, so nothing of the player shows
+ * under it. */
 .lp-hero-below .lp-hero-head {
-  min-height: calc(100svh - var(--vp-nav-height) - 3rem);
+  box-sizing: border-box;
+  min-height: calc(100svh - var(--vp-nav-height) - 1.5rem);
+  margin-bottom: 3rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -349,10 +428,6 @@ onBeforeUnmount(() => document.documentElement.classList.remove('lp-snap'));
 }
 .lp-hero-below .lp-gallery {
   --lp-demo-height: clamp(18rem, calc(100svh - var(--vp-nav-height) - 8rem), 36rem);
-  scroll-snap-align: start;
-}
-html.lp-snap {
-  scroll-snap-type: y proximity;
 }
 .lp-btn {
   display: inline-flex;
