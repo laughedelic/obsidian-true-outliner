@@ -6,14 +6,18 @@ The closest comparison, because it is the same vault, the same editor and the sa
 - **Pro Outliner**, which merges the two and adds mirrors.
 - **Workflowy-Style Outline**, which replaces the editor with its own view.
 
-Checked September 2026.
+Obsidian itself moved the same way in November 2026. Since 1.15, with its **Smart lists** setting on, indenting, outdenting or moving a list item takes the items nested under it along. It is the first outliner gesture to reach the core editor, and it stops where the plugins do, at lists.
+
+::: info Checked December 2026
+What we read for this page is listed under [Sources](#sources).
+:::
 
 ## What they got right
 
 Each of the four proved something we build on.
 
 - **Outliner** proved that Tab, Enter and subtree moves on lists can be done inside Obsidian's own editor on public APIs, and kept it working for years.
-	- 1.4 million downloads, releases through June 2026, fold shortcuts, drag and drop, sticky cursor, vertical guides.
+	- 1.5 million downloads, releases through December 2026, fold shortcuts, drag and drop, sticky cursor, vertical guides.
 	- It is the baseline any outliner in Obsidian is measured against, ours included.
 - **Zoom** showed that hoisting a subtree is a CodeMirror decoration problem with a public-API answer.
 	- Our zoom uses the same mechanism.
@@ -29,6 +33,7 @@ All four stop at lists, and none of them makes delete and paste respect the tree
 - **Lists only.** Every one of them treats a note as a list and the rest as text.
 	- A heading is not a node, and a paragraph is not a node.
 	- A note with sections, prose and lists, which is most notes, is an outline only in its bulleted parts.
+	- Obsidian's own Smart lists has the same reach: list items and what is nested under them.
 	- Ours makes every block a node, because markdown already says how headings, paragraphs and lists nest.
 - **Flat text with keys on top.** Outliner's own README lists "manipulation with multiple lines" as unsupported.
 	- Selections are character ranges, so a select-and-delete across two items can leave half of one behind.
@@ -75,7 +80,7 @@ Anything that needs markers in the note or an editor of its own:
 | Backlinks with structure | – | – | – | – | ✓ |
 | Writes into the file | nothing | nothing | `^id` markers | `^id` markers | nothing |
 | Drag and drop | ✓ | – | ✓ | ✓ | ✓, with a preview of the result |
-| Maintained | June 2026 | 2023 | Dec 2025 | 2026 | 2026 |
+| Maintained | Dec 2026 | 2023 | Dec 2025 | 2026 | 2026 |
 
 ## Using both
 
@@ -83,3 +88,11 @@ Not at the same time: Outliner, Pro Outliner and True Outliner bind the same key
 
 - The plugin shows a notice if it finds one of them enabled.
 - The vault needs no change either way: disable one, enable the other, and the notes are untouched.
+
+## Sources
+
+- Obsidian's [1.15 desktop changelog](https://obsidian.md/changelog/2026-11-02-desktop-v1.15.0/), for Smart lists.
+- Outliner's [releases](https://github.com/vslinko/obsidian-outliner/releases) and its [directory page](https://community.obsidian.md/plugins/obsidian-outliner).
+- Zoom's [releases](https://github.com/vslinko/obsidian-zoom/releases).
+- [Pro Outliner](https://github.com/mrkhachaturov/obsidian-pro-outliner)'s repository, which listed no release when checked; its date is as we found it in September.
+- Workflowy-Style Outline's [directory page](https://community.obsidian.md/plugins/workflowy-style-outline).

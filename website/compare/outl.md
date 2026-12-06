@@ -6,9 +6,11 @@ outl is the app whose stance is closest to ours: an open-source outliner in whic
 - A tree CRDT syncs devices peer to peer.
 - An MCP server hands the notes to a language model.
 
-It is in beta, terminal-first, with desktop and mobile clients following.
+It is in beta, at 0.13 in December 2026: terminal-first, with desktop clients for macOS, Windows and Linux and mobile clients in beta.
 
-Checked September 2026.
+::: info Checked December 2026
+What we read for this page is listed under [Sources](#sources).
+:::
 
 ## What outl got right
 
@@ -28,6 +30,7 @@ outl keeps the note clean and says plainly what it guarantees.
 Its tree is bullets only, and it is a new app rather than a view inside one.
 
 - **Everything is a bullet.** outl's format is an unordered list; headings and paragraphs are not nodes.
+	- A heading or a free paragraph in a note is kept as it is, with a parser warning.
 	- An Obsidian vault of ordinary notes, with sections and prose, does not fit its tree.
 	- Ours takes every block as the markdown says it nests.
 - **Its own app.** outl is a new editor, TUI first, with a GUI and mobile clients in beta.
@@ -62,12 +65,12 @@ What Obsidian or positional identity already covers:
 | Notes are plain files | ✓ | ✓ |
 | What the outliner writes | a `.outl` sidecar per note | nothing |
 | Nodes | bullets | every markdown block |
-| Subtree moves, fold, backlinks with context | ✓ | ✓ |
-| Selection by node, zoom | partial, unconfirmed | ✓ |
+| Subtree moves, zoom, fold, backlinks with context | ✓ | ✓ |
+| Selection by node | partial: a visual mode in the terminal client | ✓ |
 | Block references and embeds | `((blk-id))`, `!((blk-id))` | Obsidian's `^id` links and embeds |
 | Sync | peer-to-peer CRDT | any folder sync, or Obsidian Sync |
-| Platforms | TUI; macOS, iOS, Android in beta | everywhere Obsidian runs |
-| Licence | MIT | MIT plugin on closed-source Obsidian |
+| Platforms | TUI; desktop on macOS, Windows, Linux; iOS and Android in beta | everywhere Obsidian runs |
+| Licence | MIT | MPL-2.0 plugin on closed-source Obsidian |
 
 ## Using both
 
@@ -76,3 +79,7 @@ An outl workspace is a folder of markdown, and so is a vault.
 - outl reads a vault as bullet lists.
 - True Outliner reads an outl workspace as notes whose lists are outlines and whose sidecars are extra files.
 - The two are not in conflict on disk, only in which one holds the keyboard.
+
+## Sources
+
+- [outl.app](https://outl.app/) and the [repository](https://github.com/outlmd/outl), with its [client notes](https://github.com/outlmd/outl/blob/main/docs/clients.md) and [releases](https://github.com/outlmd/outl/releases).

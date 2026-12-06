@@ -8,7 +8,9 @@ Orca Note is a desktop outliner built to be good at outlining and long-form writ
 
 Notes stay on the device in Orca's own store; there is no sync, and the free tier stops at a thousand blocks.
 
-Checked September 2026.
+::: info Checked December 2026
+What we read for this page is listed under [Sources](#sources).
+:::
 
 ## What Orca Note got right
 
@@ -55,6 +57,10 @@ Both follow from building a view inside Obsidian:
 | Subtree moves, backlinks with structure, references | ✓ | ✓, references via `^id` |
 | Zoom, fold, selection by node | unconfirmed | ✓ |
 | Sync | none | any folder sync |
-| Platforms | Windows, macOS, Linux, Android | everywhere Obsidian runs |
+| Platforms | Windows, macOS, Linux, Android; iOS announced | everywhere Obsidian runs |
 | Price | free to 1,000 blocks; $39.99/yr or $99.99 once | free |
-| Source | closed | MIT plugin on closed-source Obsidian |
+| Source | closed | MPL-2.0 plugin on closed-source Obsidian |
+
+## Sources
+
+- Orca Note's [site](https://www.orca-studio.com/orcanote/), for the price, the platforms and where notes are kept.

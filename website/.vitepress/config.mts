@@ -83,6 +83,7 @@ export default defineConfig({
           text: 'Compared to',
           items: [
             { text: 'Where we stand', link: '/compare/' },
+            { text: 'At a glance', link: '/compare/at-a-glance' },
             { text: "Obsidian's outliner plugins", link: '/compare/obsidian-plugins' },
             {
               text: 'Outliners',
@@ -122,7 +123,7 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: 'https://github.com/laughedelic/obsidian-true-outliner' }],
     search: { provider: 'local' },
     footer: {
-      message: 'Released under the MIT License.',
+      message: 'Released under the MPL-2.0 License.',
       copyright: 'True Outliner is an independent plugin, not affiliated with Obsidian.',
     },
     outline: { level: [2, 3] },

@@ -2,9 +2,11 @@
 
 Workflowy is the outliner every other outliner is judged against, and Dynalist is the one Obsidian's makers built before they built Obsidian. Both are cloud outliners: one infinite tree, or documents of trees, in a database the company runs.
 
-Dotflowy, an alpha "open-source Workflowy alternative" from 2026, sits in the same family.
+Dotflowy, an "open-source Workflowy alternative" that appeared in 2026, sits in the same family.
 
-Checked September 2026.
+::: info Checked December 2026
+What we read for this page is listed under [Sources](#sources).
+:::
 
 ## What Workflowy got right
 
@@ -64,9 +66,15 @@ What depends on one database holding every node:
 | Mirrors | ✓ | – | not yet, and never via IDs in files |
 | Backlinks with structure | breadcrumb only | list only | ancestors and children |
 | Offline | cached | cached | native |
-| Price | free to 100 nodes/month, then $6.99/mo | free, Pro $7.99/mo | free; Obsidian free for personal use |
+| Price | free to 100 nodes/month, then $6.99/mo billed yearly | free, Pro $7.99/mo billed yearly | free; Obsidian free for personal use |
 | Status | active | maintenance since 2020 | early preview |
 
 ## Switching
 
 Workflowy and Dynalist export OPML and markdown. Imported into a vault as nested lists, every document becomes an outline on arrival, and the sections and paragraphs written since become nodes too.
+
+## Sources
+
+- Workflowy's [pricing](https://workflowy.com/pricing/).
+- Dynalist's [pricing](https://dynalist.io/pricing).
+- [Dotflowy](https://github.com/cameronapak/dotflowy)'s repository.

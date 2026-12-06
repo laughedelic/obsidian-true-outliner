@@ -5,7 +5,9 @@ Tana made every node a typed object: a "supertag" gives a node fields, and field
 - In March 2026 the company split the product, keeping the existing app as **Tana Outliner** and pointing "Tana" at agentic meetings and collaboration.
 - The Outliner's 2026 roadmap is reliability and paper cuts.
 
-Checked September 2026.
+::: info Checked December 2026
+What we read for this page is listed under [Sources](#sources).
+:::
 
 ## What Tana got right
 
@@ -68,3 +70,8 @@ Tana exports markdown, with or without fields and tags.
 - Fields become text.
 - Supertags become tags.
 - The bullets become an outline on arrival.
+
+## Sources
+
+- Tana Outliner's [pricing](https://outliner.tana.inc/pricing).
+- Its [Tana Current](https://outliner.tana.inc/blog/tana-current-april-2026) post of April 2026, for the roadmap.

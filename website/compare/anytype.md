@@ -8,7 +8,9 @@ Anytype is a local-first, end-to-end encrypted "knowledge operating system".
 
 Its data is on the device, in an encrypted store of its own.
 
-Checked September 2026.
+::: info Checked December 2026
+What we read for this page is listed under [Sources](#sources).
+:::
 
 ## What Anytype got right
 
@@ -53,5 +55,10 @@ Two parts of Anytype's model have no place in a vault of files:
 | Fold, remembered | toggle blocks | any node, per note |
 | Backlinks with structure | per object | ancestors and children |
 | Sync | peer to peer, self-hostable node | any folder sync, or Obsidian Sync |
-| Source | source-available client, MIT sync | MIT plugin on closed-source Obsidian |
+| Source | source-available client, MIT sync | MPL-2.0 plugin on closed-source Obsidian |
 | Price | free app; paid backup and sync tiers | free |
+
+## Sources
+
+- The desktop client's [repository](https://github.com/anyproto/anytype-ts), for its licence.
+- Anytype's documentation on [memberships](https://doc.anytype.io/anytype-docs/advanced/monetization); its pricing page would not load on this check, so the table names no figures.

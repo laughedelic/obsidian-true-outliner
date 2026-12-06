@@ -2,7 +2,7 @@
 
 Every outliner and every note app makes two choices before any feature: where the notes live, and what counts as a node. The pages in this section take one app at a time, and this page is the map.
 
-Each page says four things about its app:
+Each page says four things about its app, and carries the date it was last checked and what we read for it:
 
 - What it got right.
 - Where it falls short for someone who wants outlining on plain files.
@@ -14,10 +14,10 @@ Each page says four things about its app:
 Each choice has a small number of answers, and every app in this section picked one of them.
 
 - **Where the notes live.** In a database the app owns, or in files the person owns.
-	- A database: Roam, Tana, Notion, Logseq DB, Orca Note, Workflowy, Dynalist, Capacities, Reflect.
+	- A database: Roam, Tana, Notion, Logseq DB, Orca Note, Workflowy, Dynalist, Capacities, Reflect Classic.
 		- It makes node identity, references and queries easy.
 		- It makes the notes only fully readable inside the app.
-	- Files: Obsidian, Logseq OG, outl, Octarine.
+	- Files: Obsidian, Logseq OG, outl, Octarine, Reflect Open.
 		- They make the notes outlive the app and work with every other tool.
 		- They make identity and metadata hard, which is where the temptation to write things into the files comes from.
 - **What counts as a node.** Everything, nothing, or blocks with types.
@@ -59,25 +59,7 @@ The cost of that position is real, and the pages below name it where it applies:
 
 ## At a glance
 
-| | Notes are plain files | Nothing written into files | Nodes beyond bullets | Subtree moves | Selection by node | Zoom | Fold, remembered | Backlinks with structure | Refs and mirrors |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Obsidian + True Outliner** | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | via `^id` |
-| Obsidian + [Outliner plugin](./obsidian-plugins) | ✓ | ✓ | – | ✓ | – | separate plugin | per device | – | via `^id` |
-| [Logseq OG](./logseq) | ✓ | `id::`, `collapsed::` | – | ✓ | ✓ | ✓ | in the file | ✓ | ✓ |
-| [Logseq DB](./logseq) | database | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Workflowy](./workflowy) | cloud | – | – | ✓ | ✓ | ✓ | ✓ | partial | mirrors |
-| [Roam](./roam) | cloud | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Tana Outliner](./tana) | cloud | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | references |
-| [outl](./outl) | ✓ | sidecar file | – | ✓ | partial | ? | ✓ | ✓ | ✓ |
-| [Orca Note](./orca-note) | local database | – | partial | ✓ | ✓ | ? | ✓ | ✓ | ✓ |
-| [Thymer](./thymer) | cloud, mirror planned | – | partial | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Notion](./notion) | cloud | – | blocks | ✓ | ✓ | – | partial | partial | synced blocks |
-| [Capacities](./capacities) | cloud | – | blocks | ✓ | ✓ | – | partial | ✓ | partial |
-| [Anytype](./anytype) | local, encrypted store | – | blocks | ✓ | ✓ | – | partial | partial | partial |
-| [Reflect](./reflect) | cloud, encrypted | – | – | ✓ | ? | – | partial | ✓ | – |
-| [Org-mode](./org-mode) | ✓ | fold state in file | headings | ✓ | – | narrowing | ✓ | – | ✓ |
-
-"?" marks what we could not confirm. Each page carries its sources and the date it was checked.
+The whole section fits in one table, an app to a row and a question to a column: [At a glance](./at-a-glance).
 
 ## What we took, in one line each
 

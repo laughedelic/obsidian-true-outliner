@@ -2,7 +2,9 @@
 
 Org-mode is the oldest living relative: an Emacs mode in which a plain-text file's heading tree supports promote, demote, move, fold and narrow as first-class operations, with the markup itself as the only source of truth. Much of what this plugin does to headings is org-mode's idea, applied to markdown.
 
-Checked September 2026.
+::: info Checked December 2026
+What we read for this page is listed under [Sources](#sources).
+:::
 
 ## What org-mode got right
 
@@ -61,3 +63,7 @@ The places where org-mode's tree stops short, writes to the file, or spends a ke
 | Fold, remembered | in the file | in plugin data, per note |
 | Backlinks with structure | – | ✓ |
 | Editor | Emacs | Obsidian, desktop and mobile |
+
+## Sources
+
+- Org-mode's [release notes](https://orgmode.org/Changes.html): 9.8 is the stable series, and nothing in it changes what this page says.

@@ -2,7 +2,9 @@
 
 Notion is the block editor most people have used: pages of nested blocks, databases with views, and collaboration for teams, on Notion's servers. It is not an outliner, but its blocks nest and move, and it is where many people first met the idea of a document as a tree of movable parts.
 
-Checked September 2026.
+::: info Checked December 2026
+What we read for this page is listed under [Sources](#sources).
+:::
 
 ## What Notion got right
 
@@ -18,7 +20,7 @@ Notion taught a wide audience to think of a document as blocks.
 The notes are not files, the nesting is not in the text, and the editor is not an outliner.
 
 - **The notes are Notion's.** There are no local files.
-	- Offline is a cache of recently opened pages, with edits on stale pages at risk.
+	- Offline covers the pages marked for it, and on paid plans recent and favourite pages too; the workspace as a whole stays on Notion's servers.
 	- A workspace export can take a day, and its links expire in a week.
 	- Markdown export flattens nested blocks and callouts imperfectly.
 	- Obsidian's promise, and ours, is the reverse.
@@ -56,5 +58,10 @@ Three things that come with a hosted block database:
 | Fold, remembered | toggle blocks | any node, per note |
 | Backlinks with structure | list at page top | ancestors and children |
 | Synced blocks | ✓ | Obsidian's embeds |
-| Offline | cached pages | native |
+| Offline | chosen pages | native |
 | Price | free; Plus $10/user/mo | free |
+
+## Sources
+
+- Notion's [pricing](https://www.notion.com/pricing).
+- Its guide to [working offline](https://www.notion.com/help/guides/working-offline-in-notion-everything-you-need-to-know).

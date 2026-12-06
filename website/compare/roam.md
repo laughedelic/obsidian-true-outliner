@@ -2,7 +2,9 @@
 
 Roam popularised block references, daily notes and structured backlinks, and its block-manipulation shortcuts remain among the tightest anywhere. It is a graph database in a browser, at $15 a month with no free tier, and development has slowed.
 
-Checked September 2026.
+::: info Checked December 2026
+What we read for this page is listed under [Sources](#sources).
+:::
 
 ## What Roam got right
 
@@ -63,3 +65,7 @@ Roam's JSON export is the faithful one, and several community converters turn it
 
 - References become links or text, depending on the converter.
 - Once in a vault the pages are outlines, and the daily notes are Obsidian's daily notes.
+
+## Sources
+
+- [roamresearch.com](https://roamresearch.com/), whose pricing would not load on this check; the price is as third-party listings gave it in December 2026.

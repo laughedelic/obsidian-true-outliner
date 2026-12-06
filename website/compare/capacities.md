@@ -6,9 +6,11 @@ Capacities is an object-based note app.
 - Daily notes are the front door.
 - The editor is a block editor with an outliner mode that can be switched on.
 
-Notes live in Capacities' cloud, with an explicit promise that they can be exported at any time.
+Notes live in Capacities' cloud and are downloaded to each device, with an explicit promise that they can be exported at any time.
 
-Checked September 2026.
+::: info Checked December 2026
+What we read for this page is listed under [Sources](#sources).
+:::
 
 ## What Capacities got right
 
@@ -23,10 +25,11 @@ Capacities gives notes a shape without a database UI, and it is honest about the
 
 ## Where it falls short
 
-The working copy is in the cloud, and the outlining is a mode of a block editor.
+The notes are in Capacities' own store, and the outlining is a mode of a block editor.
 
-- **Cloud only.** The export is good, and it is still an export.
-	- The working copy is Capacities'.
+- **A store, not files.** The app is offline-first: notes are downloaded to the device, and edits sync when a connection returns.
+	- What is on the device is Capacities' database, not files another tool can open.
+	- The export is good, and it is still an export.
 	- Scheduled backups only run while the app is open.
 	- Some formatting has been reported lost on page export.
 - **Outlining is a mode.** Blocks indent, and children can collapse once a toggle style is chosen.
@@ -62,5 +65,10 @@ Both are consequences of keeping notes as files:
 | Fold, remembered | bullet toggle style | any node, per note |
 | Backlinks with structure | path above | ancestors and children |
 | Structured data | object types and properties | properties, Dataview, Bases |
-| Offline | – | native |
-| Price | free; Pro $9.99/mo | free |
+| Offline | ✓, in its own store | native |
+| Price | free; Pro $9.99/mo billed yearly | free |
+
+## Sources
+
+- Capacities' [pricing](https://capacities.io/pricing).
+- Its documentation on [offline support](https://docs.capacities.io/misc/offline-support) and on [blocks](https://docs.capacities.io/reference/blocks).

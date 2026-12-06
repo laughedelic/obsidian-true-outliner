@@ -299,3 +299,17 @@
     min-height: 20rem;
   }
 }
+
+/* ---- Wide pages -------------------------------------------------------- */
+
+/* A page that is one wide table takes the width the aside would have had. */
+@media (min-width: 960px) {
+  .to-wide-page .VPDoc .container,
+  .to-wide-page .VPDoc .content,
+  .to-wide-page .VPDoc .content-container {
+    max-width: none;
+  }
+}
+.to-wide-page .vp-doc :is(th, td) {
+  padding: 8px 10px;
+}

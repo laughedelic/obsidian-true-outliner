@@ -26,7 +26,7 @@ Obsidian 1.5.0 or later. If the **Outliner** or **Zoom** community plugin is ena
 
 ## Learn more
 
-- [Getting started](https://laughedelic.github.io/obsidian-true-outliner/guide/getting-started), five minutes with any note, with a live editor to try the keys in
+- [Getting started](https://laughedelic.github.io/obsidian-true-outliner/guide/getting-started), five minutes with any note
 - [How a note becomes an outline](https://laughedelic.github.io/obsidian-true-outliner/guide/how-notes-become-outlines), the mapping behind everything, and the two rules that surprise people
 - [Settings](https://laughedelic.github.io/obsidian-true-outliner/reference/settings) and [commands and keys](https://laughedelic.github.io/obsidian-true-outliner/reference/commands-and-keys)
 - [Compared to other apps](https://laughedelic.github.io/obsidian-true-outliner/compare/): one page each for Obsidian's outliner plugins, Logseq, Workflowy, Roam, Tana, outl, Orca Note, Thymer, Notion, Capacities, Anytype, Reflect and org-mode
@@ -41,4 +41,4 @@ Opinions on the direction are welcome in the [discussions](https://github.com/la
 
 ## License
 
-MIT
+[MPL-2.0](LICENSE)
