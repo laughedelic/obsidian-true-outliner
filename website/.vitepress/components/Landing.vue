@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted } from 'vue';
 import { withBase } from 'vitepress';
 import DemoGallery from './DemoGallery.vue';
 import Clip from '../theme/Clip.vue';
@@ -31,16 +31,13 @@ const ourFile = `# Kitchen renovation
 - handles: undecided
 	- brass ages well`;
 
-// Two hero layouts, kept side by side while we choose between them: the
-// player inside the first view (the default), or `?hero=below`, where the
-// first view is the pitch alone and the player takes the next one whole.
-const heroBelow = ref(false);
 let stopCarry: (() => void) | null = null;
 
 /**
- * The scroll of the `?hero=below` layout has two stops, the top of the page
- * and the player, and no rest between them: a scroll that leaves one is
- * carried to the other. Below the player the page scrolls as any page does.
+ * The first view is the pitch alone and the player takes the next one whole,
+ * so the scroll has two stops, the top of the page and the player, and no
+ * rest between them: a scroll that leaves one is carried to the other. Below
+ * the player the page scrolls as any page does.
  */
 function carryScroll(): () => void {
   /** How far a scroll has to leave a stop before it is carried on. */
@@ -111,29 +108,26 @@ function carryScroll(): () => void {
 }
 
 onMounted(() => {
-  heroBelow.value = new URLSearchParams(window.location.search).get('hero') === 'below';
-  if (heroBelow.value && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) stopCarry = carryScroll();
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) stopCarry = carryScroll();
 });
 onBeforeUnmount(() => stopCarry?.());
 </script>
 
 <template>
   <div class="lp">
-    <section class="lp-hero" :class="{ 'lp-hero-below': heroBelow }">
+    <section class="lp-hero">
       <div class="lp-hero-head">
         <p class="lp-eyebrow">An Obsidian plugin · early preview</p>
-        <h1 class="lp-title">A true outliner. <br />Your notes stay markdown.</h1>
-        <div class="lp-intro">
-          <p class="lp-lede">
-            Any Obsidian note becomes a tree you move, fold and zoom by the node, as in Workflowy or Logseq. Nothing is
-            written to the file but its own markdown.
-          </p>
-          <div class="lp-actions">
-            <a class="lp-btn lp-btn-primary" :href="withBase('/guide/installation')">Install with BRAT</a>
-            <a class="lp-btn" :href="withBase('/guide/')">Read the guide</a>
-          </div>
+        <h1 class="lp-title">A true outliner.<br />Your notes stay markdown.</h1>
+        <p class="lp-lede">
+          Any Obsidian note becomes a tree you move, fold and zoom by the node, as in Workflowy or Logseq. Nothing is
+          written to the file but its own markdown.
+        </p>
+        <div class="lp-actions">
+          <a class="lp-btn lp-btn-primary" :href="withBase('/guide/installation')">Install with BRAT</a>
+          <a class="lp-btn" :href="withBase('/guide/')">Read the guide</a>
         </div>
-        <a v-if="heroBelow" class="lp-down" href="#demo">See it work</a>
+        <a class="lp-down" href="#demo">See it work</a>
       </div>
       <DemoGallery id="demo" class="lp-gallery" />
     </section>
@@ -351,49 +345,9 @@ onBeforeUnmount(() => stopCarry?.());
   color: var(--vp-c-brand-1);
   margin: 0 0 0.9rem;
 }
-.lp-title {
-  font-size: clamp(2rem, 3.6vw, 2.9rem);
-  font-weight: 800;
-  line-height: 1.08;
-}
-.lp-title br {
-  display: none;
-}
-.lp-intro {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem 2.5rem;
-  margin: 0.9rem 0 1.5rem;
-}
-.lp p.lp-lede {
-  font-size: clamp(1.05rem, 1.4vw, 1.15rem);
-  color: var(--vp-c-text-2);
-  max-width: 68ch;
-  margin: 0;
-}
-.lp-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  flex-shrink: 0;
-}
-/* The player ends where the first view does: its editor takes what the pitch
- * above leaves of the window. */
-.lp-gallery {
-  --lp-demo-height: clamp(18rem, calc(100svh - var(--vp-nav-height) - 19rem), 32rem);
-  scroll-margin-top: calc(var(--vp-nav-height) + 1.5rem);
-}
-.lp-gallery.to-gallery .to-demo-body {
-  min-height: var(--lp-demo-height);
-  height: var(--lp-demo-height);
-}
-
-/* The other layout: the pitch fills the first view, and the player is the
- * next stop of the scroll, whole. */
 /* The pitch takes the whole first view, so nothing of the player shows
  * under it. */
-.lp-hero-below .lp-hero-head {
+.lp-hero-head {
   box-sizing: border-box;
   min-height: calc(100svh - var(--vp-nav-height) - 1.5rem);
   margin-bottom: 3rem;
@@ -402,32 +356,40 @@ onBeforeUnmount(() => stopCarry?.());
   justify-content: center;
   padding-bottom: 12svh;
 }
-.lp-hero-below .lp-title {
+.lp-title {
   font-size: clamp(2.2rem, 5.2vw, 4rem);
+  font-weight: 800;
+  line-height: 1.08;
   max-width: 22ch;
 }
-.lp-hero-below .lp-title br {
-  display: inline;
-}
-.lp-hero-below .lp-intro {
-  flex-direction: column;
-  align-items: flex-start;
-  margin-top: 1.2rem;
-}
-.lp-hero-below .lp p.lp-lede {
+.lp p.lp-lede {
   font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  color: var(--vp-c-text-2);
   max-width: 56ch;
+  margin: 1.2rem 0 1rem;
+}
+.lp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 .lp a.lp-down {
   align-self: flex-start;
+  margin-top: 1.5rem;
   font-weight: 600;
   color: var(--vp-c-text-2);
 }
 .lp a.lp-down::after {
   content: ' ↓';
 }
-.lp-hero-below .lp-gallery {
+/* The player is the scroll's next stop, and fits the window it lands in. */
+.lp-gallery {
   --lp-demo-height: clamp(18rem, calc(100svh - var(--vp-nav-height) - 8rem), 36rem);
+  scroll-margin-top: calc(var(--vp-nav-height) + 1.5rem);
+}
+.lp-gallery.to-gallery .to-demo-body {
+  min-height: var(--lp-demo-height);
+  height: var(--lp-demo-height);
 }
 .lp-btn {
   display: inline-flex;
@@ -653,15 +615,7 @@ onBeforeUnmount(() => stopCarry?.());
 }
 
 @media (max-width: 860px) {
-  .lp-title br {
-    display: inline;
-  }
-  .lp-intro {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .lp-gallery,
-  .lp-hero-below .lp-gallery {
+  .lp-gallery {
     --lp-demo-height: min(22rem, calc(100svh - var(--vp-nav-height) - 6rem));
   }
   .lp-two,
