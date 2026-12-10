@@ -1,6 +1,6 @@
 /**
- * The notes and keystroke sequences the front page's gallery and the
- * playground run. Line numbers in a sequence are zero-based positions in the
+ * The note and the keystroke sequences the front page's demo player runs.
+ * Line numbers in a sequence are zero-based positions in the
  * note it runs against; a step that changes the line count places its later
  * steps against the note as it stands at that point.
  */
@@ -42,6 +42,9 @@ export interface DemoSequence {
   /** Where the guide says more. */
   link: string;
   doc?: string;
+  /** The mode the note is in when the sequence starts; outline mode unless
+   * this says otherwise. */
+  outline?: boolean;
   steps: ScriptStep[];
 }
 
@@ -50,18 +53,24 @@ export const SEQUENCES: DemoSequence[] = [
     id: 'outline',
     title: 'Any note is an outline',
     blurb:
-      'Headings, paragraphs and lists sit on one grid, each with a marker for its kind and a guide down to its children. The caret’s place in the tree is always visible.',
-    keys: ['↑', '↓'],
-    link: '/guide/appearance',
+      'Switch outline mode on and headings, paragraphs and lists sit on one grid, each with a marker for its kind and a guide down to its children. Switch it off and the note is stock Obsidian again: nothing was written to the file.',
+    keys: ['Toggle outline mode'],
+    link: '/guide/outline-mode',
+    outline: false,
     steps: [
-      { cursor: [2, 12] },
-      { pause: 900, label: 'a paragraph under the title' },
-      { cursor: [8, 6] },
-      { pause: 900, label: 'an item in the plan' },
-      { cursor: [16, 8] },
-      { pause: 900, label: 'a nested item: its ancestors light up' },
-      { cursor: [21, 6] },
-      { pause: 900, label: 'a quote is a node too' },
+      { pause: 1600, label: 'a note, as Obsidian shows it' },
+      { outline: true, label: 'outline mode on: the same note, as a tree' },
+      { pause: 1300 },
+      { cursor: [2, 12], label: 'a paragraph under the title' },
+      { pause: 900 },
+      { cursor: [8, 6], label: 'an item in the plan' },
+      { pause: 900 },
+      { cursor: [16, 8], label: 'a nested item: its ancestors light up' },
+      { pause: 900 },
+      { cursor: [21, 6], label: 'a quote is a node too' },
+      { pause: 900 },
+      { outline: false, label: 'outline mode off: the same markdown, untouched' },
+      { pause: 1800 },
     ],
   },
   {
@@ -71,7 +80,11 @@ export const SEQUENCES: DemoSequence[] = [
       'Tab and Shift+Tab move a node with everything under it, wherever the caret is. A heading takes its section along; a moved node takes the markdown of its new neighbours.',
     keys: ['Tab', '⇧Tab', '⌘⇧↑', '⌘⇧↓'],
     link: '/guide/structural-editing',
+    outline: false,
     steps: [
+      { pause: 600 },
+      { outline: true, label: 'outline mode on' },
+      { pause: 700 },
       { cursor: [16, 12] },
       { key: 'Tab', shift: true, label: '⇧Tab  outdent; the sibling below becomes a child' },
       { pause: 500 },
@@ -167,7 +180,7 @@ export const SEQUENCES: DemoSequence[] = [
       { cursor: [11, 3] },
       { click: 'marker', line: 11, label: 'click the marker beside Materials' },
       { pause: 1000 },
-      { cursor: [3, 8] },
+      { cursor: [14, 8] },
       { key: 'Tab', label: 'Tab still works inside the zoom' },
       { pause: 600 },
       { key: 'Tab', shift: true, label: '⇧Tab' },
@@ -176,22 +189,4 @@ export const SEQUENCES: DemoSequence[] = [
       { pause: 600 },
     ],
   },
-  {
-    id: 'markdown',
-    title: 'The file stays markdown',
-    blurb:
-      'Switch outline mode off and the note is stock Obsidian. Nothing was written to the file that the structure did not already say: no identifiers, no fold state, no forced bullets.',
-    keys: ['toggle'],
-    link: '/guide/how-notes-become-outlines',
-    steps: [
-      { pause: 500 },
-      { outline: false, label: 'outline mode off: the same markdown, as Obsidian shows it' },
-      { pause: 2200 },
-      { outline: true, label: 'outline mode on' },
-      { pause: 1200 },
-    ],
-  },
 ];
-
-/** The playground's single long pass, for a page with one editor. */
-export const TOUR: ScriptStep[] = SEQUENCES.flatMap((s) => [{ reset: true } as ScriptStep, ...s.steps, { pause: 800 }]);

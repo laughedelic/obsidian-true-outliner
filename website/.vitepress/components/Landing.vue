@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { withBase } from 'vitepress';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { useData, withBase } from 'vitepress';
 import DemoGallery from './DemoGallery.vue';
 import Clip from '../theme/Clip.vue';
-import Shot from '../theme/Shot.vue';
+import CompareSlider from './CompareSlider.vue';
 
 const logseqFile = `- ## Kitchen renovation
   id:: 6624a82c-3b11-4d44-9d3f-d9c7e8f0a1b3
@@ -29,70 +30,136 @@ const ourFile = `# Kitchen renovation
 - tile: reclaimed terracotta
 - handles: undecided
 	- brass ages well`;
+
+// A still from `website/public/media/shots/` in the variant matching the
+// site's colour scheme, swapped after mount as Shot.vue does.
+const { isDark } = useData();
+const mounted = ref(false);
+onMounted(() => {
+  mounted.value = true;
+});
+const shot = (name: string) => withBase(`/media/shots/${name}-${mounted.value && isDark.value ? 'dark' : 'light'}.png`);
+
+const REPO = 'laughedelic/obsidian-true-outliner';
+const copied = ref(false);
+const repoCode = ref<HTMLElement | null>(null);
+let copiedTimer = 0;
+/** Copies the repository id; where the clipboard is refused, selects it instead. */
+async function copyRepo() {
+  try {
+    await navigator.clipboard.writeText(REPO);
+    copied.value = true;
+    window.clearTimeout(copiedTimer);
+    copiedTimer = window.setTimeout(() => (copied.value = false), 2000);
+  } catch {
+    const range = document.createRange();
+    if (repoCode.value) range.selectNodeContents(repoCode.value);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+  }
+}
+onBeforeUnmount(() => window.clearTimeout(copiedTimer));
 </script>
 
 <template>
-  <div class="lp">
-    <section class="lp-hero">
-      <p class="lp-eyebrow">An Obsidian plugin · early preview</p>
-      <h1 class="lp-title">A true outliner.<br />Your notes stay markdown.</h1>
-      <p class="lp-lede">
-        True Outliner turns any Obsidian note into a tree of nodes you move, split, select, fold and zoom by the
-        node, the way Workflowy and Logseq work, in the plain markdown files you already have. Nothing is written to a
-        file but the markdown it already says.
-      </p>
-      <div class="lp-actions">
-        <a class="lp-btn lp-btn-primary" :href="withBase('/guide/installation')">Install with BRAT</a>
-        <a class="lp-btn" :href="withBase('/guide/')">Read the guide</a>
-      </div>
-      <DemoGallery class="lp-gallery" />
-    </section>
+  <div class="hm">
+    <svg class="hm-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="hm-press" x="-5%" y="-10%" width="110%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="noise" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.5" result="mask" />
+        <feComposite in="SourceGraphic" in2="mask" operator="in" />
+      </filter>
+    </svg>
 
-    <section class="lp-chapter">
-      <p class="lp-eyebrow">01 · The bet</p>
-      <h2>Two things people think they have to choose between.</h2>
-      <div class="lp-two">
-        <div>
-          <h3>A true outliner</h3>
-          <p>
-            Workflowy, Roam, Logseq and Tana share one invariant: the document is a tree of nodes, and every gesture,
-            typing, selecting, deleting, moving, pasting, respects node boundaries. A subtree moves whole. A selection
-            covers nodes. That is what makes them feel solid, and it is why people put up with everything else about
-            them.
-          </p>
+    <section class="hm-hero">
+      <div class="container hm-hero-grid">
+        <div class="hm-hero-text">
+          <h1>A true outliner for notes that stay markdown</h1>
+          <p class="lead">Any Obsidian note becomes a tree you move, fold and zoom.</p>
+          <div class="hm-actions">
+            <a class="hm-btn hm-btn-ink" :href="withBase('/guide/installation')">Install with BRAT</a>
+            <a class="hm-btn hm-btn-stock" :href="withBase('/guide/')">Read the guide</a>
+          </div>
         </div>
-        <div>
-          <h3>File over app</h3>
-          <p>
-            Obsidian's promise is that the notes are plain files that outlive any tool, including Obsidian. No
-            database, no export step, no format anyone has to migrate off. The outliners that tried to keep that
-            promise paid for it: Logseq writes identifiers and fold state into the files to keep its tree, and the
-            Obsidian plugins that add outliner keys work on flat text and know nothing about headings or paragraphs.
-          </p>
+        <div class="hm-hero-stage">
+          <div class="hm-sheet hm-hero-sheet">
+            <CompareSlider
+              before="hero-stock"
+              after="hero-outline"
+              before-label="Stock Obsidian"
+              after-label="Outline mode"
+              alt="One note about a kitchen renovation: flat text in stock Obsidian above the divider, and below it the same lines on the outline grid, with a marker per block and guide lines"
+            />
+          </div>
         </div>
       </div>
-      <p class="lp-thesis">
-        The bet is that the tree is already in the markdown. Every note has block structure: headings nest by level,
-        list items nest by indentation, a paragraph owns the list under it. Read that structure, draw it, and make every
-        operation work on it, and the file needs nothing added. True Outliner is that reading. It is another view of
-        the same notes, not a new kind of note.
-      </p>
-      <ul class="lp-facts">
-        <li><strong>Any note.</strong> Headings, paragraphs, list items, code, tables and callouts are all nodes of one tree. Nothing to convert.</li>
-        <li><strong>Every operation on the tree.</strong> A node carries its children; a selection covers whole nodes; a fold follows its node.</li>
-        <li><strong>Byte for byte.</strong> Parse a note, write it back: identical. A structural edit changes the lines it moved and nothing else.</li>
-        <li><strong>Public APIs only.</strong> Obsidian's documented editor and plugin APIs, desktop and mobile, any theme.</li>
-      </ul>
     </section>
 
-    <section class="lp-chapter">
-      <p class="lp-eyebrow">02 · Any note is an outline</p>
-      <h2>One grid for every kind of block.</h2>
-      <div class="lp-row">
-        <div class="lp-row-text">
+    <section class="hm-section">
+      <div class="container">
+        <DemoGallery id="demo" class="hm-gallery" />
+      </div>
+    </section>
+
+    <section class="hm-section">
+      <div class="container">
+        <h2 class="hm-head">Two things people think they have to choose between</h2>
+        <div class="hm-bento">
+          <article class="hm-tile hm-tile-shot">
+            <div class="hm-tile-text">
+              <h3>A true outliner</h3>
+              <p>
+                The document is a tree of nodes, and every gesture respects node boundaries. A subtree moves whole. A
+                selection covers nodes.
+              </p>
+            </div>
+            <img :src="shot('block-selection')" alt="A list item selected together with its children and the quote under it" width="760" height="800" loading="lazy" />
+          </article>
+          <article class="hm-tile hm-tile-board">
+            <h3>File over app</h3>
+            <p>
+              Obsidian’s promise is that the notes are plain files that outlive any tool. No database, no export step,
+              no format anyone has to migrate off.
+            </p>
+          </article>
+          <article class="hm-tile hm-tile-lead">
+            <div class="hm-tile-text">
+              <h3>The bet is that the tree is already in the markdown</h3>
+              <p>
+                Headings nest by level, list items nest by indentation, a paragraph owns the list under it. Read that
+                structure, draw it, and make every operation work on it, and the file needs nothing added.
+              </p>
+            </div>
+            <Clip name="outline-toggle" caption="Outline mode off, then on: the same file both times." class="hm-tile-clip" />
+          </article>
+          <article class="hm-tile hm-tile-fact">
+            <h3>Any note</h3>
+            <p>Headings, paragraphs, list items, code, tables and callouts are all nodes of one tree. Nothing to convert.</p>
+          </article>
+          <article class="hm-tile hm-tile-fact">
+            <h3>Every operation on the tree</h3>
+            <p>A node carries its children; a selection covers whole nodes; a fold follows its node.</p>
+          </article>
+          <article class="hm-tile hm-tile-fact">
+            <h3>Byte for byte</h3>
+            <p>Parse a note, write it back: identical. A structural edit changes the lines it moved and nothing else.</p>
+          </article>
+          <article class="hm-tile hm-tile-fact">
+            <h3>Public APIs only</h3>
+            <p>Obsidian’s documented editor and plugin APIs, desktop and mobile, any theme.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="hm-section">
+      <div class="container hm-show">
+        <div class="hm-show-text">
+          <h2>One grid for every kind of block</h2>
           <p>
             In outline mode every block steps right per level, whatever its kind. Guide lines run from a parent down
-            past its children, a marker in the gutter names each block, and the caret's place in the tree is
+            past its children, a marker in the gutter names each block, and the caret’s place in the tree is
             highlighted as it moves. Switch outline mode off and the note is stock Obsidian.
           </p>
           <p>
@@ -100,417 +167,167 @@ const ourFile = `# Kitchen renovation
             that paragraph, and one blank line decides whether indented text is a continuation or a child. The guide
             page on the mapping explains both in a minute.
           </p>
-          <p class="lp-more"><a :href="withBase('/guide/how-notes-become-outlines')">How a note becomes an outline</a></p>
+          <p class="hm-more"><a :href="withBase('/guide/how-notes-become-outlines')">How a note becomes an outline</a></p>
         </div>
-        <Shot name="guides-markers" alt="A note with headings, paragraphs and nested lists on one grid, with guide lines and a marker per block" />
+        <figure class="hm-sheet hm-show-shot">
+          <div class="hm-crop hm-crop-grid">
+            <img :src="shot('guides-markers')" alt="A note with headings, paragraphs and nested lists on one grid, with guide lines and a marker per block" width="760" height="800" loading="lazy" />
+          </div>
+        </figure>
       </div>
     </section>
 
-    <section class="lp-chapter">
-      <p class="lp-eyebrow">03 · Markdown stays markdown</p>
-      <h2>The markdown you see is the markdown you wrote.</h2>
-      <p class="lp-thesis">
-        No identifiers, no fold state, no forced bullets, no metadata block. What the outliner needs to remember,
-        such as which nodes are folded, lives in plugin data. The note is what it would have been without the plugin.
-      </p>
-      <div class="lp-two lp-files">
-        <figure>
-          <figcaption>Logseq · pages/kitchen.md</figcaption>
-          <pre class="lp-code lp-code-bad">{{ logseqFile }}</pre>
-        </figure>
-        <figure>
-          <figcaption>Obsidian + True Outliner · Kitchen renovation.md</figcaption>
-          <pre class="lp-code">{{ ourFile }}</pre>
-        </figure>
+    <section class="hm-section">
+      <div class="container">
+        <div class="hm-head hm-head-split">
+          <h2>The markdown you see is the markdown you wrote</h2>
+          <p class="lead">
+            No identifiers, no fold state, no forced bullets, no metadata block. What the outliner needs to remember,
+            such as which nodes are folded, lives in plugin data. The note is what it would have been without the plugin.
+          </p>
+        </div>
+        <div class="hm-files">
+          <figure class="hm-sheet hm-file hm-file-theirs">
+            <figcaption>Logseq, pages/kitchen.md</figcaption>
+            <pre class="fig">{{ logseqFile }}</pre>
+          </figure>
+          <figure class="hm-sheet hm-file">
+            <figcaption>Obsidian with True Outliner, Kitchen renovation.md</figcaption>
+            <pre class="fig">{{ ourFile }}</pre>
+            <p class="hm-pressed">Nothing added</p>
+          </figure>
+        </div>
+        <dl class="hm-three">
+          <div>
+            <dt>Diff-friendly</dt>
+            <dd>A move is the lines that moved. Sync and version control see an edit, not a rewrite.</dd>
+          </div>
+          <div>
+            <dt>Plugin-friendly</dt>
+            <dd>Every other plugin, and every other app, reads the same note. Dataview, templates, publish, all unchanged.</dd>
+          </div>
+          <div>
+            <dt>Leave-friendly</dt>
+            <dd>Turn it off, or uninstall it, and there is nothing to clean up. The notes were never anything else.</dd>
+          </div>
+        </dl>
       </div>
-      <div class="lp-three">
-        <div><strong>Diff-friendly.</strong> A move is the lines that moved. Sync and version control see an edit, not a rewrite.</div>
-        <div><strong>Plugin-friendly.</strong> Every other plugin, and every other app, reads the same note. Dataview, templates, publish, all unchanged.</div>
-        <div><strong>Leave-friendly.</strong> Turn it off, or uninstall it, and there is nothing to clean up. The notes were never anything else.</div>
-      </div>
-      <Clip name="outline-toggle" caption="Outline mode off, then on: the same file both times." class="lp-clip" />
     </section>
 
-    <section class="lp-chapter">
-      <p class="lp-eyebrow">04 · Backlinks with structure</p>
-      <h2>Every reference, in the tree it came from.</h2>
-      <div class="lp-row lp-row-flip">
-        <div class="lp-row-text">
+    <section class="hm-section">
+      <div class="container hm-show hm-show-flip">
+        <figure class="hm-sheet hm-show-shot">
+          <img :src="shot('backlinks-footer')" alt="The structured backlinks footer below a note, listing references grouped by note, each shown with its ancestors" width="760" height="800" loading="lazy" />
+        </figure>
+        <div class="hm-show-text">
+          <h2>Every reference, in the tree it came from</h2>
           <p>
-            Obsidian's backlinks show a line of context. Below every note in outline mode, True Outliner shows each
+            Obsidian’s backlinks show a line of context. Below every note in outline mode, True Outliner shows each
             reference with its ancestors above it, the node itself and one level of children, grouped by note,
             sortable, filterable by kind, folder and tag, and one click from the source. It is the bidirectional
-            outlining that Roam and Logseq are known for, built on Obsidian's own link index, with nothing written to
+            outlining that Roam and Logseq are known for, built on Obsidian’s own link index, with nothing written to
             any note.
           </p>
-          <p class="lp-more"><a :href="withBase('/guide/backlinks')">Structured backlinks</a></p>
+          <p class="hm-more"><a :href="withBase('/guide/backlinks')">Structured backlinks</a></p>
         </div>
-        <Shot name="backlinks-footer" alt="The structured backlinks footer below a note, listing references grouped by note, each shown with its ancestors" />
       </div>
     </section>
 
-    <section class="lp-chapter">
-      <p class="lp-eyebrow">05 · Next to the others</p>
-      <h2>We like their ideas. We do not want their trade-offs.</h2>
-      <p class="lp-thesis">
-        Roam, Tana and Notion keep the notes in a database. Logseq keeps them in markdown and writes into the files to
-        manage them. Obsidian's outliner plugins add keys to flat text. Each got something right, and the comparison
-        pages say what, app by app. The short version is the table.
-      </p>
-      <div class="lp-table-wrap">
-        <table class="lp-table">
-          <thead>
-            <tr>
-              <th></th>
-              <th>Obsidian + True Outliner</th>
-              <th>Obsidian + Outliner plugin</th>
-              <th>Logseq</th>
-              <th>Workflowy / Roam / Tana</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>Notes are plain markdown files</td><td>✓</td><td>✓</td><td>with <code>id::</code> and <code>collapsed::</code> lines</td><td>database</td></tr>
-            <tr><td>Nothing written into files for the outliner</td><td>✓</td><td>✓</td><td>–</td><td>n/a</td></tr>
-            <tr><td>Headings and paragraphs are nodes</td><td>✓</td><td>lists only</td><td>everything is a bullet</td><td>everything is a bullet</td></tr>
-            <tr><td>Subtree moves, wherever the caret is</td><td>✓</td><td>partial</td><td>✓</td><td>✓</td></tr>
-            <tr><td>Selection snaps to nodes</td><td>✓</td><td>–</td><td>✓</td><td>✓</td></tr>
-            <tr><td>Zoom, fold, backlinks with structure</td><td>✓</td><td>zoom via a second plugin</td><td>✓</td><td>✓</td></tr>
-            <tr><td>Drag and drop, block references</td><td>not yet</td><td>drag and drop</td><td>✓</td><td>✓</td></tr>
-            <tr><td>Works with every other Obsidian plugin</td><td>✓</td><td>✓</td><td>–</td><td>–</td></tr>
-          </tbody>
-        </table>
+    <section class="hm-section">
+      <div class="container">
+        <div class="hm-head">
+          <h2>We like their ideas. We do not want their trade-offs</h2>
+          <p>
+            Roam, Tana and Notion keep the notes in a database. Logseq keeps them in markdown and writes into the files to
+            manage them. Obsidian’s outliner plugins add keys to flat text. Each got something right, and the comparison
+            pages say what, app by app. The short version is the table.
+          </p>
+        </div>
+        <p class="hm-table-hint">The table scrolls sideways.</p>
+        <div class="hm-table-wrap" tabindex="0" role="region" aria-label="True Outliner next to other outliners">
+          <table class="hm-table">
+            <thead>
+              <tr>
+                <td></td>
+                <th scope="col">Obsidian with True Outliner</th>
+                <th scope="col">Obsidian with the Outliner plugin</th>
+                <th scope="col">Logseq</th>
+                <th scope="col">Workflowy, Roam, Tana</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Notes are plain markdown files</th><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td>with <code>id::</code> and <code>collapsed::</code> lines</td><td>database</td></tr>
+              <tr><th scope="row">Nothing written into files for the outliner</th><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td class="is-no"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /></svg><span class="hm-sr">no</span></td><td>n/a</td></tr>
+              <tr><th scope="row">Headings and paragraphs are nodes</th><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td>lists only</td><td>everything is a bullet</td><td>everything is a bullet</td></tr>
+              <tr><th scope="row">Subtree moves, wherever the caret is</th><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td>partial</td><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td></tr>
+              <tr><th scope="row">Selection snaps to nodes</th><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td class="is-no"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /></svg><span class="hm-sr">no</span></td><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td></tr>
+              <tr><th scope="row">Zoom, fold, backlinks with structure</th><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td>zoom via a second plugin</td><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td></tr>
+              <tr><th scope="row">Drag and drop</th><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td></tr>
+              <tr><th scope="row">Block references and mirrors</th><td>via <code>^id</code> links</td><td>via <code>^id</code> links</td><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td></tr>
+              <tr><th scope="row">Works with every other Obsidian plugin</th><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td class="is-yes"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="hm-sr">yes</span></td><td class="is-no"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /></svg><span class="hm-sr">no</span></td><td class="is-no"><svg class="hm-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /></svg><span class="hm-sr">no</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hm-more"><a :href="withBase('/compare/')">The comparisons, app by app</a></p>
       </div>
-      <p class="lp-more"><a :href="withBase('/compare/')">The comparisons, app by app</a></p>
     </section>
 
-    <section class="lp-install">
-      <div>
-        <h2>Install</h2>
-        <p>
-          Not yet in the community plugin directory. Install it through BRAT from the repository, or by hand from the
-          <a href="https://github.com/laughedelic/obsidian-true-outliner/releases/latest">latest release</a>. There is
-          nothing to migrate: it is the vault you have.
+    <section class="hm-band">
+      <div class="container hm-band-grid">
+        <div class="hm-band-text">
+          <h2>Install</h2>
+          <p>
+            An early preview, not yet in the community plugin directory. Install it through BRAT from the repository, or by hand from the
+            <a href="https://github.com/laughedelic/obsidian-true-outliner/releases/latest">latest release</a>. There is
+            nothing to migrate: it is the vault you have.
+          </p>
+        </div>
+        <div class="hm-sheet hm-band-steps">
+          <ol class="hm-steps">
+            <li>Enable <strong>BRAT</strong> from Community plugins.</li>
+            <li>In BRAT’s settings, choose <strong>Add beta plugin</strong>.</li>
+            <li>
+              Enter
+              <span class="hm-copy">
+                <code ref="repoCode">{{ REPO }}</code>
+                <button type="button" class="hm-copy-btn" :aria-label="copied ? 'Copied' : 'Copy the repository id'" @click="copyRepo">
+                  <svg v-if="copied" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <svg v-else viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="14" height="14" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                </button>
+                <span class="hm-sr" aria-live="polite">{{ copied ? 'Copied' : '' }}</span>
+              </span>
+              and confirm.
+            </li>
+            <li>Open any note. Outline mode is on for new tabs.</li>
+          </ol>
+          <div class="hm-actions">
+            <a class="hm-btn hm-btn-ink" :href="withBase('/guide/installation')">Installation details</a>
+            <a class="hm-btn hm-btn-stock" :href="withBase('/reference/limitations')">Known limitations</a>
+          </div>
+        </div>
+        <figure class="hm-sheet hm-band-shot">
+          <div class="hm-crop hm-crop-phone">
+            <img :src="shot('mobile-outline')" alt="A note in outline mode on a phone" width="390" height="844" loading="lazy" />
+          </div>
+          <figcaption>Desktop and mobile, any theme</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <footer class="hm-mast">
+      <div class="container">
+        <p class="hm-wordmark">True Outliner</p>
+        <nav class="hm-mast-links" aria-label="Site">
+          <a :href="withBase('/guide/')">Guide</a>
+          <a :href="withBase('/reference/settings')">Reference</a>
+          <a :href="withBase('/compare/')">Compared</a>
+          <a href="https://github.com/laughedelic/obsidian-true-outliner/releases">Releases</a>
+          <a href="https://github.com/laughedelic/obsidian-true-outliner">GitHub</a>
+        </nav>
+        <p class="hm-mast-legal">
+          Released under the MPL-2.0 License. True Outliner is an independent plugin, not affiliated with Obsidian.
         </p>
       </div>
-      <ol class="lp-steps">
-        <li>Enable <strong>BRAT</strong> from Community plugins.</li>
-        <li>BRAT settings → <strong>Add beta plugin</strong>.</li>
-        <li>Enter <code>laughedelic/obsidian-true-outliner</code> and confirm.</li>
-        <li>Open any note. Outline mode is on for new tabs.</li>
-      </ol>
-      <div class="lp-actions">
-        <a class="lp-btn lp-btn-primary" :href="withBase('/guide/installation')">Installation details</a>
-        <a class="lp-btn" :href="withBase('/reference/limitations')">Known limitations</a>
-      </div>
-    </section>
+    </footer>
   </div>
 </template>
-
-<style>
-.lp {
-  --lp-max: 1120px;
-  --lp-display: 'Manrope', var(--vp-font-family-base);
-  max-width: var(--lp-max);
-  margin: 0 auto;
-  padding: calc(var(--vp-nav-height) + 3rem) 24px 4rem;
-  font-family: var(--vp-font-family-base);
-}
-.lp h1,
-.lp h2,
-.lp h3 {
-  font-family: var(--lp-display);
-  text-wrap: balance;
-  letter-spacing: -0.01em;
-  margin: 0;
-}
-.lp p {
-  margin: 0.6em 0;
-  line-height: 1.6;
-}
-.lp a {
-  color: var(--vp-c-brand-1);
-  text-decoration: none;
-}
-.lp a:hover {
-  text-decoration: underline;
-}
-.lp code {
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.9em;
-  background: var(--vp-c-bg-soft);
-  border-radius: 4px;
-  padding: 0.1em 0.35em;
-}
-.lp kbd {
-  font-family: var(--vp-font-family-mono);
-  font-size: 11.5px;
-  border: 1px solid var(--vp-c-divider);
-  border-bottom-width: 2px;
-  border-radius: 4px;
-  padding: 0.05em 0.4em;
-  background: var(--vp-c-bg);
-}
-
-.lp-eyebrow {
-  font-family: var(--lp-display);
-  font-size: 12.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-weight: 700;
-  color: var(--vp-c-brand-1);
-  margin: 0 0 0.9rem;
-}
-.lp-title {
-  font-size: clamp(2rem, 4.6vw, 3.4rem);
-  font-weight: 800;
-  line-height: 1.08;
-  max-width: 22ch;
-}
-.lp-lede {
-  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
-  color: var(--vp-c-text-2);
-  max-width: 64ch;
-  margin-top: 1.1rem;
-}
-.lp-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin: 1.4rem 0 2.2rem;
-}
-.lp-btn {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.6rem 1.1rem;
-  border-radius: 8px;
-  border: 1px solid var(--vp-c-divider);
-  font-weight: 600;
-  font-size: 15px;
-  color: var(--vp-c-text-1);
-  background: var(--vp-c-bg-soft);
-  transition: border-color 0.15s, background 0.15s;
-}
-.lp-btn:hover {
-  border-color: var(--vp-c-brand-1);
-  text-decoration: none;
-}
-.lp a.lp-btn-primary {
-  background: var(--vp-c-brand-1);
-  border-color: var(--vp-c-brand-1);
-  color: #fff;
-}
-.lp a.lp-btn-primary:hover {
-  background: var(--vp-c-brand-2);
-}
-
-.lp-chapter {
-  margin-top: 5rem;
-  padding-top: 3rem;
-  border-top: 1px solid var(--vp-c-divider);
-}
-.lp-chapter h2 {
-  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
-  font-weight: 800;
-  max-width: 26ch;
-  margin-bottom: 1rem;
-}
-.lp-chapter h3 {
-  font-size: 1.15rem;
-  font-weight: 700;
-  margin-bottom: 0.3rem;
-}
-.lp-thesis {
-  font-size: 1.1rem;
-  max-width: 68ch;
-  margin: 0.75rem 0 1.5rem;
-}
-.lp-two {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2.5rem;
-  margin: 1.5rem 0;
-}
-.lp-two p {
-  color: var(--vp-c-text-2);
-  max-width: 52ch;
-}
-.lp-facts {
-  list-style: none;
-  margin: 1.5rem 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 0.9rem;
-}
-.lp-facts li {
-  padding: 0.9rem 1.1rem;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 10px;
-  background: var(--vp-c-bg-soft);
-  line-height: 1.5;
-  color: var(--vp-c-text-2);
-  font-size: 15px;
-}
-.lp-facts strong {
-  color: var(--vp-c-text-1);
-}
-
-.lp-row {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 2.5rem;
-  align-items: center;
-  margin-top: 1rem;
-}
-.lp-row-flip {
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-}
-.lp-row-flip .lp-row-text {
-  order: 2;
-}
-.lp-row-text p {
-  color: var(--vp-c-text-2);
-  max-width: 50ch;
-}
-.lp-more {
-  font-weight: 600;
-}
-.lp-more a::after {
-  content: ' →';
-}
-.lp .media {
-  margin: 0;
-}
-.lp .media > video,
-.lp .media > img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 10px;
-  background: var(--vp-c-bg-soft);
-}
-.lp .media > figcaption {
-  margin-top: 0.4rem;
-  font-size: 13px;
-  color: var(--vp-c-text-2);
-}
-.lp-clip {
-  max-width: 720px;
-  margin-top: 2rem !important;
-}
-
-.lp-files figure {
-  margin: 0;
-  min-width: 0;
-}
-.lp-files figcaption {
-  font-family: var(--vp-font-family-mono);
-  font-size: 12px;
-  color: var(--vp-c-text-2);
-  margin-bottom: 0.4rem;
-}
-.lp-code {
-  margin: 0;
-  padding: 1rem 1.1rem;
-  font-family: var(--vp-font-family-mono);
-  font-size: 12.5px;
-  line-height: 1.55;
-  white-space: pre;
-  overflow-x: auto;
-  tab-size: 4;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 10px;
-  background: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-1);
-}
-.lp-code-bad {
-  color: var(--vp-c-text-3);
-}
-.lp-three {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1.25rem;
-  margin: 1.5rem 0 0;
-  font-size: 15px;
-  color: var(--vp-c-text-2);
-  line-height: 1.55;
-}
-.lp-three strong {
-  color: var(--vp-c-text-1);
-  display: block;
-  margin-bottom: 0.2rem;
-}
-
-.lp-table-wrap {
-  overflow-x: auto;
-  margin: 1rem 0;
-}
-.lp-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14.5px;
-  min-width: 720px;
-}
-.lp-table th,
-.lp-table td {
-  text-align: left;
-  padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid var(--vp-c-divider);
-  vertical-align: top;
-}
-.lp-table th {
-  font-family: var(--lp-display);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--vp-c-text-2);
-}
-.lp-table th:nth-child(2),
-.lp-table td:nth-child(2) {
-  font-weight: 600;
-  color: var(--vp-c-text-1);
-  background: var(--vp-c-brand-soft);
-}
-.lp-table td:not(:first-child):not(:nth-child(2)) {
-  color: var(--vp-c-text-2);
-}
-
-.lp-install {
-  margin-top: 4rem;
-  padding: 2.5rem;
-  border-radius: 14px;
-  background: var(--vp-c-brand-soft);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 2rem 3rem;
-  align-items: start;
-}
-.lp-install h2 {
-  font-size: 1.75rem;
-  font-weight: 800;
-  margin-bottom: 0.5rem;
-}
-.lp-install .lp-actions {
-  grid-column: 1 / -1;
-  margin: 0;
-}
-.lp-steps {
-  margin: 0.4rem 0 0;
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-
-@media (max-width: 860px) {
-  .lp-two,
-  .lp-row,
-  .lp-row-flip,
-  .lp-install {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-  .lp-row-flip .lp-row-text {
-    order: 0;
-  }
-}
-</style>

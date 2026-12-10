@@ -139,6 +139,16 @@ const CHROME_CSS = `
   .tooltip { display: none !important; }
 `;
 
+/**
+ * The site's green as Obsidian's accent colour, so links, selections, guides
+ * and markers in a capture agree with the page around it. The values are the
+ * ones `website/demo/obsidian-theme.css` gives the demo editor.
+ */
+const ACCENT_CSS = `
+  body.theme-light { --accent-h: 146 !important; --accent-s: 40% !important; --accent-l: 35% !important; }
+  body.theme-dark { --accent-h: 146 !important; --accent-s: 40% !important; --accent-l: 58% !important; }
+`;
+
 const WINDOW = { width: 1280, height: 800 };
 
 /**
@@ -173,6 +183,7 @@ async function frameWindow(): Promise<void> {
   });
   await browser.pause(300);
   await h.applyStyleOverride('capture-chrome', CHROME_CSS);
+  await h.applyStyleOverride('capture-accent', ACCENT_CSS);
 }
 
 async function settle(ms = 120): Promise<void> {

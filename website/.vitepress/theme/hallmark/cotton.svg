@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">
+  <filter id="c" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="2" seed="11" stitchTiles="stitch" result="cloud"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="2" seed="4" stitchTiles="stitch" result="grain"/>
+    <feBlend in="cloud" in2="grain" mode="multiply"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.34  0 0 0 0 0.25  0 0 0 0.16 -0.03"/>
+  </filter>
+  <rect width="360" height="360" filter="url(#c)"/>
+  <g stroke="#6b5a46" stroke-opacity="0.07" stroke-width="0.6" stroke-linecap="round">
+    <path d="M22 41l9 3M88 17l-7 5M141 66l11-2M203 28l6 7M267 52l-10 2M318 21l8 4M41 118l-8 5M109 137l10 1M176 104l-6 7M239 131l9-4M301 112l-9 3M27 196l10-2M83 221l6 6M150 189l-10 3M214 214l9 2M281 197l-7-5M339 228l-9 2M52 283l8-5M118 301l-10-1M187 276l7 6M251 297l10-3M312 281l-8 4M18 338l9 2M97 351l-8-4M165 333l10 1M229 347l-7 5M292 336l9-3"/>
+  </g>
+</svg>

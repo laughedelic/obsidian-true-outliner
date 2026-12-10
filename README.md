@@ -10,7 +10,7 @@ Edit the structure of any Obsidian note, not just its text. Headings, paragraphs
 ## What it does
 
 - **Any note is an outline.** Every block a note already has, whether heading, paragraph, list item, code block, table or callout, is a node. Nothing to convert, no special note type. Toggle outline mode per tab and the note is stock Obsidian again.
-- **Operations work on the tree.** Tab and Shift+Tab move a node with everything under it, wherever the caret is. Headings change level and their section follows. Enter splits a node and ordered lists renumber; Enter on an empty item walks back out of the nesting; Backspace at a node's first character joins it upward. Move up and down swap whole siblings.
+- **Operations work on the tree.** Tab and Shift+Tab move a node with everything under it, wherever the caret is. Headings change level and their section follows. Enter splits a node and ordered lists renumber; Enter on an empty item walks back out of the nesting; Backspace at a node's first character joins it upward. Move up and down swap whole siblings, and a node dragged by its mark lands where the preview says, re-encoded for its new place.
 - **Selection snaps to nodes.** Shift+Arrow grows a selection one node at a time, Mod+A climbs from the node's text to its subtree, its list, its section, the note. A drag across a boundary snaps outward to whole nodes and is drawn as a block. Delete, Cut, Tab and the move commands act on everything it covers.
 - **Fold any branch.** Every node with children folds, headings, list items and paragraphs alike, with a count of what is hidden. A fold follows its node when it moves and is remembered per note without a byte written to the file.
 - **Zoom into anything.** Click a marker to show one node and its subtree as the whole note, with a breadcrumb trail back out. Editing is confined to what is visible.
@@ -26,7 +26,7 @@ Obsidian 1.5.0 or later. If the **Outliner** or **Zoom** community plugin is ena
 
 ## Learn more
 
-- [Getting started](https://laughedelic.github.io/obsidian-true-outliner/guide/getting-started), five minutes with any note, with a live editor to try the keys in
+- [Getting started](https://laughedelic.github.io/obsidian-true-outliner/guide/getting-started), five minutes with any note
 - [How a note becomes an outline](https://laughedelic.github.io/obsidian-true-outliner/guide/how-notes-become-outlines), the mapping behind everything, and the two rules that surprise people
 - [Settings](https://laughedelic.github.io/obsidian-true-outliner/reference/settings) and [commands and keys](https://laughedelic.github.io/obsidian-true-outliner/reference/commands-and-keys)
 - [Compared to other apps](https://laughedelic.github.io/obsidian-true-outliner/compare/): one page each for Obsidian's outliner plugins, Logseq, Workflowy, Roam, Tana, outl, Orca Note, Thymer, Notion, Capacities, Anytype, Reflect and org-mode
@@ -41,4 +41,4 @@ Opinions on the direction are welcome in the [discussions](https://github.com/la
 
 ## License
 
-MIT
+[MPL-2.0](LICENSE)

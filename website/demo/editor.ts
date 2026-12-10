@@ -1,5 +1,7 @@
 /**
- * Builds a browser editor running the plugin's own extensions.
+ * Builds a browser editor running the plugin's own extensions, as a playback
+ * surface: scripted steps drive it and a person cannot type into it, because
+ * a page is not Obsidian and its keys would not all behave as they do there.
  *
  * The extension order mirrors `src/plugin/main.ts`: nested-editor gate, view
  * registry, zoom anchor, outline mode, keyboard grammar, decorations, the
@@ -8,7 +10,7 @@
  * the vault's metadata cache, which a browser page does not have.
  */
 
-import { EditorState, Compartment, Prec, type Extension } from '@codemirror/state';
+import { EditorState, Prec, type Extension } from '@codemirror/state';
 import { EditorView, drawSelection, highlightSpecialChars, keymap, placeholder } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { codeFolding, indentUnit } from '@codemirror/language';
@@ -42,10 +44,12 @@ export type DemoSettings = DecorationSource & ZoomTrailSource & AppearanceSource
 
 export const DEFAULT_SETTINGS: DemoSettings = {
   markerVisibility: 'all',
+  headingMarkerStyle: { glyph: 'H', level: 'beside' },
   markerHighlight: 'current',
   guideHighlight: 'full',
   guideVisibility: 'all',
   guideHideSingleRoot: false,
+  hideGapLines: false,
   backlinksSegmentIcons: 'all',
   backlinksSeparator: 'none',
   outlineUnit: 'auto',
@@ -57,14 +61,11 @@ export interface OutlineEditorOptions {
   path?: string;
   settings?: Partial<DemoSettings>;
   outline?: boolean;
-  readOnly?: boolean;
 }
 
 export interface OutlineEditor {
   view: EditorView;
   wrapper: HTMLElement;
-  /** The note as it was created with; `reset` steps return to it. */
-  doc: string;
   settings: DemoSettings;
   setOutline(on: boolean): void;
   isOutline(): boolean;
@@ -73,8 +74,6 @@ export interface OutlineEditor {
   zoomOut(): void;
   fold(action: 'fold' | 'unfold' | 'toggle'): void;
   foldAll(action: 'fold' | 'unfold'): void;
-  /** Calls `handler` on input that came from a person, never from a script. */
-  onUserInput(handler: () => void): () => void;
   isZoomed(): boolean;
   setDoc(doc: string): void;
   destroy(): void;
@@ -89,7 +88,6 @@ export function createOutlineEditor(parent: HTMLElement, options: OutlineEditorO
   const settings: DemoSettings = { ...DEFAULT_SETTINGS, ...options.settings };
   const info = makeFileInfo(options.path ?? 'Kitchen renovation.md');
   const stats = new TransactionStats();
-  const readOnly = new Compartment();
 
   const wrapper = document.createElement('div');
   wrapper.className = 'to-demo markdown-source-view mod-cm6 is-live-preview cm-s-obsidian';
@@ -122,11 +120,16 @@ export function createOutlineEditor(parent: HTMLElement, options: OutlineEditorO
       const bottom = block.bottom + pad;
       const viewTop = scroller.scrollTop;
       const viewBottom = viewTop + scroller.clientHeight;
-      if (top < viewTop) scroller.scrollTop = Math.max(0, top - 12);
-      else if (bottom > viewBottom) scroller.scrollTop = bottom - scroller.clientHeight + 12;
+      // A caret that left the view comes back with room around it, so what
+      // the next steps do to its neighbours is on screen too.
+      const room = Math.min(scroller.clientHeight / 3, 140);
+      if (top < viewTop) scroller.scrollTop = Math.max(0, top - room);
+      else if (bottom > viewBottom) scroller.scrollTop = bottom - scroller.clientHeight + room;
       return true;
     }),
-    readOnly.of(EditorState.readOnly.of(!!options.readOnly)),
+    // Not `EditorState.readOnly`: the scripted steps edit the note through
+    // the same commands a keyboard would reach, and those respect it.
+    EditorView.editable.of(false),
     placeholder('Empty note'),
     nestedEditorExtension(),
     viewRegistryExtension(),
@@ -147,7 +150,7 @@ export function createOutlineEditor(parent: HTMLElement, options: OutlineEditorO
     transactionFilterExtension({ debugCrossCheck: false }, stats),
     zoomDecorationsExtension(),
     zoomTrailExtension(settings),
-    zoomClickExtension(),
+    zoomClickExtension(() => false),
     zoomViewExtension(),
     historyCaretExtension(),
     // The fold gestures are Obsidian commands with default hotkeys in the
@@ -169,7 +172,6 @@ export function createOutlineEditor(parent: HTMLElement, options: OutlineEditorO
   const editor: OutlineEditor = {
     view,
     wrapper,
-    doc: options.doc,
     settings,
     setOutline(on) {
       if (isOutlineMode(view.state) === on) return;
@@ -200,18 +202,6 @@ export function createOutlineEditor(parent: HTMLElement, options: OutlineEditorO
     foldAll(action) {
       runFoldAll(view, action);
     },
-    onUserInput(handler) {
-      // A scripted keystroke is a synthetic event; a person's is trusted.
-      const onEvent = (e: Event) => {
-        if (e.isTrusted) handler();
-      };
-      view.dom.addEventListener('pointerdown', onEvent, true);
-      view.dom.addEventListener('keydown', onEvent, true);
-      return () => {
-        view.dom.removeEventListener('pointerdown', onEvent, true);
-        view.dom.removeEventListener('keydown', onEvent, true);
-      };
-    },
     isZoomed: () => zoomScope(view.state) !== null,
     setDoc(doc) {
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: doc } });
@@ -221,6 +211,9 @@ export function createOutlineEditor(parent: HTMLElement, options: OutlineEditorO
       wrapper.remove();
     },
   };
+  // Pointer, focus and the accessibility tree all stay out of the editor; the
+  // frame around it carries the description.
+  wrapper.inert = true;
   // Reachable from the page for scripts and for inspection.
   (wrapper as HTMLElement & { outlineEditor?: OutlineEditor }).outlineEditor = editor;
   return editor;
@@ -237,10 +230,8 @@ export type ScriptStep = { label?: string } & (
   | { zoom: 'out' }
   | { fold: 'fold' | 'unfold' | 'toggle' }
   | { foldAll: 'fold' | 'unfold' }
-  | { reset: true }
   | { outline: boolean }
   | { pause: number }
-  | { say: string }
 );
 
 export interface ScriptRunner {
@@ -294,27 +285,38 @@ export function sendKey(view: EditorView, step: { key: string; mod?: boolean; sh
   return handled;
 }
 
+/** Milliseconds between two typed characters. */
+const TYPE_INTERVAL = 45;
+/** Milliseconds a step's layout is given before the caret is scrolled to. */
+const SETTLE = 80;
+
+/** How long the runner spends on one step, for a progress bar that runs on
+ * the same clock. */
+export function stepDuration(step: ScriptStep, delay: number): number {
+  if ('pause' in step) return step.pause;
+  if ('type' in step) return step.type.length * TYPE_INTERVAL + delay;
+  return delay;
+}
+
 export function scriptRunner(editor: OutlineEditor, delay = 700): ScriptRunner {
-  let cancelled = false;
+  // Each run holds the number it started with. A run that was cancelled while
+  // it slept wakes to a different number and stops, even when a new run has
+  // started on the same editor in the meantime.
+  let generation = 0;
   const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
   return {
     cancel() {
-      cancelled = true;
+      generation++;
     },
     async run(steps, onStep) {
-      cancelled = false;
+      const mine = ++generation;
       const { view } = editor;
-      view.focus();
       for (let i = 0; i < steps.length; i++) {
-        if (cancelled) return;
+        if (generation !== mine) return;
         const step = steps[i]!;
         onStep?.(step, i);
         if ('pause' in step) {
           await sleep(step.pause);
-          continue;
-        }
-        if ('say' in step) {
-          await sleep(delay);
           continue;
         }
         if ('cursor' in step) {
@@ -328,19 +330,14 @@ export function scriptRunner(editor: OutlineEditor, delay = 700): ScriptRunner {
           });
         } else if ('type' in step) {
           for (const ch of step.type) {
-            if (cancelled) return;
             sendKey(view, { key: ch });
-            await sleep(45);
+            await sleep(TYPE_INTERVAL);
+            if (generation !== mine) return;
           }
         } else if ('click' in step) {
           editor.zoomToLine(step.line);
         } else if ('zoom' in step) {
           editor.zoomOut();
-        } else if ('reset' in step) {
-          editor.setDoc(editor.doc);
-          editor.setOutline(true);
-          if (editor.isZoomed()) editor.zoomOut();
-          editor.foldAll('unfold');
         } else if ('fold' in step) {
           editor.fold(step.fold);
         } else if ('foldAll' in step) {
@@ -350,7 +347,13 @@ export function scriptRunner(editor: OutlineEditor, delay = 700): ScriptRunner {
         } else {
           sendKey(view, step);
         }
-        await sleep(delay);
+        // The editor is shorter than the note, and not every step scrolls
+        // by itself: the caret is brought into view after each one, once the
+        // editor has measured what the step did to the layout.
+        await sleep(SETTLE);
+        if (generation !== mine) return;
+        view.dispatch({ effects: EditorView.scrollIntoView(view.state.selection.main.head) });
+        await sleep(delay - SETTLE);
       }
     },
   };
