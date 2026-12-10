@@ -1,0 +1,80 @@
+/* The front page's tokens: Hallmark's Coral scaffold for the scale, the stock
+ * and the letterpress edges, in a moss palette: olive-tinted paper, a forest
+ * board, one green signal. The dark block re-spaces the same hues for the
+ * site's theme switch. The signal's tokens are named `--color-signal*` because
+ * `--color-accent*` are Obsidian's own, which the demo editor's theme sets.
+ * General Sans comes from Fontshare's stylesheet, linked in `config.mts`. */
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --color-paper: oklch(97% 0.009 105); --color-paper-2: oklch(94.5% 0.0105 105); --color-paper-3: oklch(91.5% 0.0135 105);
+  --color-ink: oklch(21% 0.0156 140); --color-ink-2: oklch(29% 0.0169 140); --color-muted: oklch(47% 0.0169 140); --color-faint: oklch(54% 0.0156 140);
+  --color-rule: oklch(87% 0.0135 105); --color-rule-2: oklch(81% 0.0165 105);
+  --color-signal: oklch(53% 0.11 150); --color-signal-2: oklch(42% 0.095 152); --color-signal-soft: oklch(62% 0.12 148 / 0.16); --color-focus: oklch(45% 0.1 152);
+  --color-cotton: oklch(98.8% 0.0067 105); --color-desk: oklch(94.3% 0.012 105); --color-print: oklch(23% 0.0156 140);
+  --color-board: oklch(23% 0.035 155); --color-board-2: oklch(28% 0.039 155); --color-board-type: oklch(96.5% 0.008 115); --color-board-muted: oklch(80% 0.028 115); --color-board-rule: oklch(37% 0.035 155);
+  --color-board-accent: oklch(85% 0.1 140);
+  --color-key: oklch(23% 0.035 155); --color-key-type: oklch(96.5% 0.008 115); --color-key-edge: oklch(21% 0.0156 140);
+  --color-paid: oklch(42% 0.095 152);
+  --tex-cotton: url("cotton.svg"); --tex-desk: url("felt.svg");
+  --shade: 32% 0.045 105; --lit: 100% 0.005 105; --deep: 7% 0.01 140;
+  --font-display: "General Sans", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
+  --font-outlier: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius-card: 8px; --radius-input: 6px; --radius-stock: 8px; --rule-hair: 1px;
+  --edge-stock: inset 0 1px 0 oklch(var(--lit) / 0.9), inset 0 -1px 0 oklch(var(--shade) / 0.07), 0 0 0 0.5px oklch(var(--shade) / 0.22), 0 1px 0 oklch(var(--shade) / 0.12);
+  --cast-stock: 6px 5px 10px -6px oklch(var(--shade) / 0.3); --cast-stock-lift: 12px 10px 18px -8px oklch(var(--shade) / 0.3);
+  --cast-board: 8px 7px 14px -6px oklch(var(--deep) / 0.55);
+  --press-groove: inset 1px 1.5px 2px oklch(var(--shade) / 0.16), inset -1px -1px 0 oklch(var(--lit) / 0.9), 0 0 0 0.5px oklch(var(--shade) / 0.2);
+  --press-label: 0.5px 0.75px 0 oklch(var(--lit) / 0.9);
+  --tracking-display: -0.03em; --display-weight: 600; --body-weight: 400;
+}
+/* Dark: the same hues, lightness re-spaced. Elevation is lightness and a
+ * hairline, so the casts and the paper textures are off. */
+.dark {
+  --color-paper: oklch(16% 0.012 105); --color-paper-2: oklch(19% 0.012 105); --color-paper-3: oklch(22% 0.0135 105);
+  --color-ink: oklch(94% 0.012 105); --color-ink-2: oklch(86% 0.0135 105); --color-muted: oklch(72% 0.018 105); --color-faint: oklch(62% 0.018 105);
+  --color-rule: oklch(30% 0.0135 105); --color-rule-2: oklch(36% 0.0165 105);
+  --color-signal: oklch(76% 0.11 148); --color-signal-2: oklch(83% 0.1 145); --color-signal-soft: oklch(70% 0.12 148 / 0.2); --color-focus: oklch(80% 0.11 146);
+  --color-cotton: oklch(21% 0.012 105); --color-desk: oklch(13.5% 0.012 105); --color-print: oklch(93% 0.012 105);
+  --color-board: oklch(24% 0.035 155); --color-board-2: oklch(28% 0.039 155); --color-board-type: oklch(95% 0.008 115); --color-board-muted: oklch(77% 0.028 115); --color-board-rule: oklch(38% 0.035 155);
+  --color-key: oklch(93% 0.012 105); --color-key-type: oklch(16% 0.012 105); --color-key-edge: oklch(93% 0.012 105);
+  --color-paid: oklch(83% 0.1 145);
+  --tex-cotton: none; --tex-desk: none;
+  --edge-stock: inset 0 0 0 1px var(--color-rule); --cast-stock: 0 0 0 0 transparent; --cast-stock-lift: 0 0 0 1px var(--color-rule-2);
+  --cast-board: 0 0 0 0 transparent;
+  --press-groove: inset 0 0 0 1px var(--color-rule-2); --press-label: none;
+  --body-weight: 350;
+}
+/* The docs take the paper, the ink, the signal and the faces through the
+ * default theme's own variables; their layout is the default theme's. */
+:root {
+  --vp-font-family-base: var(--font-body);
+  --vp-font-family-mono: var(--font-outlier);
+  --vp-c-bg: var(--color-paper);
+  --vp-c-bg-alt: var(--color-paper-2);
+  --vp-c-bg-elv: var(--color-cotton);
+  --vp-c-bg-soft: var(--color-paper-2);
+  --vp-c-text-1: var(--color-ink);
+  --vp-c-text-2: var(--color-muted);
+  --vp-c-text-3: var(--color-faint);
+  --vp-c-divider: var(--color-rule);
+  --vp-c-gutter: var(--color-rule);
+  --vp-c-border: var(--color-rule-2);
+  --vp-sidebar-bg-color: var(--color-paper-2);
+  --vp-nav-bg-color: var(--color-board);
+  --vp-nav-screen-bg-color: var(--color-board);
+  --vp-local-nav-bg-color: var(--color-paper);
+  --vp-code-block-bg: var(--color-paper-2);
+  --vp-code-bg: var(--color-paper-3);
+  --vp-c-default-soft: var(--color-paper-3);
+  --vp-c-brand-1: var(--color-signal-2);
+  --vp-c-brand-2: var(--color-signal);
+  --vp-c-brand-3: var(--color-signal-2);
+  --vp-c-brand-soft: var(--color-signal-soft);
+  --vp-button-brand-text: var(--color-paper);
+}

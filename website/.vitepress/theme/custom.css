@@ -1,18 +1,3 @@
-/* Site palette: Obsidian's default accent, so the docs and the editors inside
- * them share one hue. */
-:root {
-  --vp-c-brand-1: hsl(254, 70%, 55%);
-  --vp-c-brand-2: hsl(254, 70%, 50%);
-  --vp-c-brand-3: hsl(254, 70%, 60%);
-  --vp-c-brand-soft: hsla(254, 80%, 68%, 0.14);
-}
-.dark {
-  --vp-c-brand-1: hsl(254, 80%, 74%);
-  --vp-c-brand-2: hsl(254, 80%, 70%);
-  --vp-c-brand-3: hsl(254, 80%, 66%);
-  --vp-c-brand-soft: hsla(254, 80%, 68%, 0.2);
-}
-
 /* ---- Demo frame ------------------------------------------------------- */
 
 .to-demo-frame {

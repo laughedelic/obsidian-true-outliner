@@ -1,16 +1,17 @@
 /*
  * The Obsidian variables and editor rules the plugin's stylesheet builds on,
  * so a demo editor on the website draws the way a note draws in Obsidian's
- * default theme. Variable names are Obsidian's public theming API; the rules
+ * default theme, with the site's green as the accent colour, as the captures
+ * have it. Variable names are Obsidian's public theming API; the rules
  * cover only what a Live Preview line needs: fonts, heading sizes, the list
  * bullet, the task checkbox, the quote bar, inline marks.
  */
 
 :root,
 html.theme-light {
-  --accent-h: 254;
-  --accent-s: 80%;
-  --accent-l: 68%;
+  --accent-h: 146;
+  --accent-s: 40%;
+  --accent-l: 35%;
   --mono-0: white;
   --mono-100: black;
   --mono-rgb-100: 0, 0, 0;
@@ -40,6 +41,7 @@ html.theme-light {
 
 html.dark,
 html.theme-dark {
+  --accent-l: 58%;
   --mono-0: black;
   --mono-100: white;
   --mono-rgb-100: 255, 255, 255;

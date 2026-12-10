@@ -9,6 +9,7 @@ import TryOutline from './outline/TryOutline.vue';
 import './media.css';
 import './outline/outline.css';
 import './custom.css';
+import './hallmark/landing.css';
 
 // The default theme plus the site's own components: `Clip` and `Shot` for the
 // media captured from real Obsidian by `website/capture/` (raw `<video>` and
